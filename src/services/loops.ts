@@ -1,4 +1,5 @@
 import { MINUTE } from '../constants/units.js';
+import { logger } from '../logger.js';
 import { runLoop } from '../utils/run-loop.js';
 
 import type { FundingMarket } from './market.js';
@@ -6,6 +7,8 @@ import type { FuturesService } from './service.js';
 
 const RATES_INTERVAL = MINUTE;
 const OPPORTUNITY_INTERVAL = 30;
+
+const log = logger('futures.loops');
 
 export class FuturesLoops {
   private readonly controller = new AbortController();
@@ -45,7 +48,7 @@ export class FuturesLoops {
           return;
         }
 
-        console.error('связки пользователя не обновлены', error);
+        log.error('связки пользователя не обновлены', error);
       }
     }
   }

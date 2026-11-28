@@ -1,6 +1,7 @@
 import { type Bot, GrammyError, HttpError } from 'grammy';
 
 import type { EnrichedFuturesOpportunity } from '../interfaces/futures.js';
+import { logger } from '../logger.js';
 import { groupCards } from '../services/grouping.js';
 import { opportunityLinks } from '../services/scanner.js';
 import type { FuturesService } from '../services/service.js';
@@ -14,6 +15,8 @@ export const ALERT_INTERVAL = 5;
 const RETRY_WAIT = 60;
 
 const STORE_SCOPE = 'alerts';
+
+const log = logger('bot.alerts');
 
 interface Alert {
   best: EnrichedFuturesOpportunity;
@@ -134,7 +137,7 @@ export class AlertNotifier {
       });
     } catch (error) {
       if (error instanceof GrammyError || error instanceof HttpError) {
-        console.warn(`уведомление для ${this.chatId} не доставлено: ${error.message}`);
+        log.warn(`уведомление для ${this.chatId} не доставлено: ${error.message}`);
 
         return false;
       }

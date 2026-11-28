@@ -1,11 +1,14 @@
 import { setTimeout as delay } from 'node:timers/promises';
 
 import type { BookKey, OrderBook } from '../interfaces/order-book.js';
+import { logger } from '../logger.js';
 
 import type { OrderBookFetcher } from './base.js';
 import { bookKeyOf } from './order-book.js';
 
 const MAX_CONCURRENT_PER_EXCHANGE = 5;
+
+const log = logger('api.fetch');
 
 export class Semaphore {
   private active = 0;
@@ -116,7 +119,7 @@ export const fetchMany = async (
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
 
-        console.warn(`стакан ${key.exchange} ${key.rawSymbol}: ${message}`);
+        log.warn(`стакан ${key.exchange} ${key.rawSymbol}: ${message}`);
       }
     });
   };

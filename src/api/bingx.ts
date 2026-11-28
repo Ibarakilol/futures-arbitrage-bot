@@ -8,6 +8,7 @@ import {
   scaleLot,
 } from '../interfaces/exchange.js';
 import type { OrderBook } from '../interfaces/order-book.js';
+import { logger } from '../logger.js';
 import { decimal } from '../utils/decimal.js';
 
 import { atMillis, FuturesExchange, splitMultiplier } from './futures.js';
@@ -19,6 +20,8 @@ const CONTRACTS_URL = 'https://open-api.bingx.com/openApi/swap/v2/quote/contract
 
 const DECIMAL_BASE = decimal(10);
 const QUOTE = 'USDT';
+
+const log = logger('api.bingx');
 
 export class BingXFutures extends FuturesExchange {
   readonly name = 'BingX';
@@ -79,7 +82,7 @@ export class BingXFutures extends FuturesExchange {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
 
-      console.warn(`${this.name}: правила лотов недоступны: ${message}`);
+      log.warn(`${this.name}: правила лотов недоступны: ${message}`);
 
       return new Map();
     }

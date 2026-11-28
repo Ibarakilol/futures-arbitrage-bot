@@ -8,6 +8,7 @@ import {
   scaleLot,
 } from '../interfaces/exchange.js';
 import type { OrderBook } from '../interfaces/order-book.js';
+import { logger } from '../logger.js';
 
 import { atMillis, FuturesExchange, splitMultiplier } from './futures.js';
 import { asDecimal, asFloat, asInt, asRecord, asRows, asString, levelsFrom } from './parsing.js';
@@ -15,6 +16,8 @@ import { asDecimal, asFloat, asInt, asRecord, asRows, asString, levelsFrom } fro
 const BASE = 'https://fapi.binance.com';
 
 const TRADING = 'TRADING';
+
+const log = logger('api.binance');
 
 export class BinanceFutures extends FuturesExchange {
   readonly name = 'Binance';
@@ -79,7 +82,7 @@ export class BinanceFutures extends FuturesExchange {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
 
-      console.warn(`${this.name}: правила лотов недоступны: ${message}`);
+      log.warn(`${this.name}: правила лотов недоступны: ${message}`);
 
       return new Map();
     }

@@ -2,6 +2,7 @@ import { Bot } from 'grammy';
 
 import { HttpClient } from '../api/http-client.js';
 import type { AppSettings } from '../config/env.js';
+import { logger } from '../logger.js';
 import { FuturesRuntime } from '../services/runtime.js';
 import { connect } from '../storage/database.js';
 import { SettingsStore } from '../storage/settings.js';
@@ -15,9 +16,11 @@ import type { BotContext } from './context.js';
 import { LIVE_INTERVAL, LiveViews } from './live.js';
 import { createPendingMiddleware, PendingInputs } from './pending.js';
 
+const log = logger('bot.app');
+
 export const run = async (settings: AppSettings): Promise<void> => {
   if (settings.allowedUserIds.size === 0) {
-    console.warn('ALLOWED_USER_IDS пуст: бот ответит всем отказом и покажет их id');
+    log.warn('ALLOWED_USER_IDS пуст: бот ответит всем отказом и покажет их id');
   }
 
   const client = new HttpClient(undefined, settings.proxyUrl || undefined);
@@ -74,7 +77,7 @@ export const run = async (settings: AppSettings): Promise<void> => {
   try {
     await bot.api.setMyCommands(COMMANDS);
     await bot.start({
-      onStart: (info) => console.info(`Бот запущен: @${info.username}`),
+      onStart: (info) => log.info(`Бот запущен: @${info.username}`),
     });
   } finally {
     process.off('SIGINT', requestStop);

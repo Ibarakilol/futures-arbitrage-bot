@@ -8,6 +8,7 @@ import {
   scaleLot,
 } from '../interfaces/exchange.js';
 import type { OrderBook } from '../interfaces/order-book.js';
+import { logger } from '../logger.js';
 import { decimal } from '../utils/decimal.js';
 
 import { atMillis, FuturesExchange, splitMultiplier } from './futures.js';
@@ -29,6 +30,8 @@ const positiveOrOne = (value: unknown): Decimal => {
 
   return parsed.isZero() ? decimal(1) : parsed;
 };
+
+const log = logger('api.ourbit');
 
 export class OurbitFutures extends FuturesExchange {
   readonly busyCodes = new Set([BUSY_CODE]);
@@ -70,7 +73,7 @@ export class OurbitFutures extends FuturesExchange {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
 
-      console.warn(`${this.name}: ${what} недоступны: ${message}`);
+      log.warn(`${this.name}: ${what} недоступны: ${message}`);
 
       return [];
     }

@@ -1,5 +1,9 @@
 import { setTimeout as delay } from 'node:timers/promises';
 
+import { logger } from '../logger.js';
+
+const log = logger('core.loops');
+
 const waitForAbort = (signal: AbortSignal): Promise<void> =>
   new Promise((resolve) => {
     if (signal.aborted) {
@@ -30,7 +34,7 @@ export const runLoop = async (
         return;
       }
 
-      console.error(`цикл ${name} упал`, error);
+      log.error(`цикл ${name} упал`, error);
     }
 
     try {

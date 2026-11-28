@@ -2,6 +2,7 @@ import { type Bot, GrammyError, HttpError } from 'grammy';
 import type { InlineKeyboardMarkup } from 'grammy/types';
 
 import { HOUR } from '../constants/units.js';
+import { logger } from '../logger.js';
 import type { FuturesService } from '../services/service.js';
 
 import type { BotContext } from './context.js';
@@ -10,6 +11,8 @@ import { cardView, listView } from './views.js';
 
 export const LIVE_INTERVAL = 15;
 const LIVE_TTL = HOUR;
+
+const log = logger('bot.live');
 
 interface Live {
   key: string | null;
@@ -86,7 +89,7 @@ export class LiveViews {
 
       if (!isNotModified(error)) {
         if (error instanceof GrammyError || error instanceof HttpError) {
-          console.warn(`не удалось обновить сообщение чата ${chatId}: ${error.message}`);
+          log.warn(`не удалось обновить сообщение чата ${chatId}: ${error.message}`);
 
           return;
         }

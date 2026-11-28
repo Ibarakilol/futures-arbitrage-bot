@@ -1,5 +1,8 @@
 import { run } from './bot/app.js';
 import { type AppSettings, loadSettings } from './config/env.js';
+import { logger } from './logger.js';
+
+const log = logger('app');
 
 const main = async (): Promise<void> => {
   let settings: AppSettings;
@@ -7,7 +10,7 @@ const main = async (): Promise<void> => {
   try {
     settings = loadSettings();
   } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
+    log.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
 
     return;
@@ -16,7 +19,7 @@ const main = async (): Promise<void> => {
   try {
     await run(settings);
   } catch (error) {
-    console.error('Бот остановлен с ошибкой:', error);
+    log.error('Бот остановлен с ошибкой:', error);
     process.exitCode = 1;
   }
 };

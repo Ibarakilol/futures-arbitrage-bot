@@ -3,7 +3,10 @@ import { sharedBooks } from '../api/books.js';
 import { ExchangeFeed } from '../api/feed.js';
 import type { FundingFetcher } from '../api/futures.js';
 import type { FundingRate } from '../interfaces/exchange.js';
+import { logger } from '../logger.js';
 import { createDeferred, type Deferred } from '../utils/deferred.js';
+
+const log = logger('futures.market');
 
 export class FundingMarket {
   readonly books: Map<string, OrderBookFetcher>;
@@ -58,7 +61,7 @@ export class FundingMarket {
     const symbols = this.rates();
     const pairs = [...symbols.values()].filter((rates) => rates.length > 1).length;
 
-    console.info(
+    log.info(
       `фьючерсы (${((performance.now() - started) / 1000).toFixed(1)}с): монет ${symbols.size}, из них на двух биржах и больше: ${pairs}`
     );
 
@@ -75,7 +78,7 @@ export class FundingMarket {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
 
-      console.warn(`ошибка получения ставок ${fetcher.name}: ${message}`);
+      log.warn(`ошибка получения ставок ${fetcher.name}: ${message}`);
       this.updateExchangeData(fetcher.name, [], error);
 
       return;
