@@ -18,9 +18,17 @@
     "*.{js,mjs,ts}": "eslint --max-warnings 0 --color",
     "*.{js,mjs,ts,json,md,yml,yaml}": "prettier --write"
   },
+  "dependencies": {
+    "axios": "^1.21.1",
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^18.0.10",
+    "grammy": "^1.48.0",
+    "proxy-agent": "^8.0.3"
+  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@stylistic/eslint-plugin": "^5.10.0",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^25.9.2",
     "eslint": "^10.4.1",
     "eslint-config-prettier": "^10.1.8",
