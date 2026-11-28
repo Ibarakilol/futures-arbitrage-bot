@@ -16,9 +16,14 @@ import type { BotContext } from './context.js';
 import { LIVE_INTERVAL, LiveViews } from './live.js';
 import { createPendingMiddleware, PendingInputs } from './pending.js';
 
+const TELEGRAM_API = 'https://api.telegram.org';
+const TELEGRAM_CHECK_TIMEOUT_MS = 20_000;
+
 const log = logger('bot.app');
 
 export const run = async (settings: AppSettings): Promise<void> => {
+  log.info('Запуск бота');
+
   if (settings.allowedUserIds.size === 0) {
     log.warn('ALLOWED_USER_IDS пуст: бот ответит всем отказом и покажет их id');
   }
@@ -72,9 +77,39 @@ export const run = async (settings: AppSettings): Promise<void> => {
   process.once('SIGINT', requestStop);
   process.once('SIGTERM', requestStop);
 
-  futures.start();
-
   try {
+    log.info('Проверка Telegram...');
+
+    let username: string;
+
+    try {
+      const response = await fetch(`${TELEGRAM_API}/bot${settings.botToken}/getMe`, {
+        signal: AbortSignal.timeout(TELEGRAM_CHECK_TIMEOUT_MS),
+      });
+      const payload = (await response.json()) as {
+        description?: string;
+        ok: boolean;
+        result?: { username?: string };
+      };
+
+      if (!payload.ok) {
+        throw new Error(payload.description ?? `HTTP ${response.status}`);
+      }
+
+      username = payload.result?.username ?? 'unknown';
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+
+      throw new Error(`Не удалось подключиться к Telegram: ${message}`, {
+        cause: error,
+      });
+    }
+
+    log.info(`Telegram: @${username}`);
+
+    futures.start();
+    log.info('Циклы фьючерсов запущены');
+
     await bot.api.setMyCommands(COMMANDS);
     await bot.start({
       onStart: (info) => log.info(`Бот запущен: @${info.username}`),
