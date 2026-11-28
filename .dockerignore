@@ -1,0 +1,25 @@
+# Repo
+.git
+.gitignore
+.husky
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Node-generated files
+node_modules/
+
+# Environments
+.env*
+!.env.example
+
+# Editor directories and files
+.vscode/*
+.idea/
+**/.DS_Store
+
+# Misc
+Dockerfile
+.dockerignore
+docker-compose.yml
