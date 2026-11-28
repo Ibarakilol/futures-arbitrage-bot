@@ -21,8 +21,10 @@
   "dependencies": {
     "axios": "^1.21.1",
     "better-sqlite3": "^13.2.0",
+    "decimal.js": "^10.6.0",
     "dotenv": "^18.0.10",
     "grammy": "^1.48.0",
+    "log4js": "^6.9.1",
     "proxy-agent": "^8.0.3"
   },
   "devDependencies": {
