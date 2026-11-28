@@ -1,9 +1,13 @@
-export const STEP_TOLERANCE = 1e-9;
+import type { Decimal } from 'decimal.js';
 
-export const roundDownToStep = (qty: number, step: number): number => {
-  if (step <= 0 || !Number.isFinite(qty)) {
+import { decimal } from '../utils/decimal.js';
+
+export const STEP_TOLERANCE = decimal('1e-9');
+
+export const roundDownToStep = (qty: Decimal, step: Decimal): Decimal => {
+  if (step.lte(0) || !qty.isFinite()) {
     return qty;
   }
 
-  return Math.floor(qty / step + STEP_TOLERANCE) * step;
+  return qty.div(step).add(STEP_TOLERANCE).floor().mul(step);
 };

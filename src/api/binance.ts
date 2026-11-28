@@ -10,7 +10,7 @@ import {
 import type { OrderBook } from '../interfaces/order-book.js';
 
 import { atMillis, FuturesExchange, splitMultiplier } from './futures.js';
-import { asFloat, asInt, asRecord, asRows, asString, levelsFrom } from './parsing.js';
+import { asDecimal, asFloat, asInt, asRecord, asRows, asString, levelsFrom } from './parsing.js';
 
 const BASE = 'https://fapi.binance.com';
 
@@ -41,12 +41,12 @@ export class BinanceFutures extends FuturesExchange {
       found.push(
         createFundingRate({
           exchange: this.name,
-          fundingRate: asFloat(row.lastFundingRate) * PERCENT,
+          fundingRate: asDecimal(row.lastFundingRate).mul(PERCENT),
           futuresLink: `https://www.binance.com/en/futures/${rawSymbol}`,
-          indexPrice: asFloat(row.indexPrice),
+          indexPrice: asDecimal(row.indexPrice),
           intervalHours: intervals.get(rawSymbol) ?? DEFAULT_INTERVAL_HOURS,
           lot: scaleLot(lots.get(rawSymbol) ?? EMPTY_LOT, multiplier),
-          markPrice: asFloat(row.markPrice),
+          markPrice: asDecimal(row.markPrice),
           multiplier,
           nextFundingAt: atMillis(asFloat(row.nextFundingTime)),
           rawSymbol,
@@ -98,14 +98,14 @@ export class BinanceFutures extends FuturesExchange {
           ? marketLot
           : (filters.get('LOT_SIZE') ?? {});
 
-      if (asFloat(lot.stepSize) <= 0) {
+      if (asDecimal(lot.stepSize).lte(0)) {
         lot = filters.get('LOT_SIZE') ?? lot;
       }
 
       found.set(asString(item.symbol), {
-        minNotional: asFloat(asRecord(filters.get('MIN_NOTIONAL')).notional),
-        minQty: asFloat(lot.minQty),
-        qtyStep: asFloat(lot.stepSize),
+        minNotional: asDecimal(asRecord(filters.get('MIN_NOTIONAL')).notional),
+        minQty: asDecimal(lot.minQty),
+        qtyStep: asDecimal(lot.stepSize),
       });
     }
 

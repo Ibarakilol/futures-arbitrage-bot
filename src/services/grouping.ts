@@ -1,3 +1,5 @@
+import type { Decimal } from 'decimal.js';
+
 export interface CardGroup<T> {
   cards: T[];
 }
@@ -49,13 +51,13 @@ const clusters = (links: readonly (readonly string[])[]): number[][] => {
 export const groupCards = <T>(
   views: T[],
   links: readonly (readonly string[])[],
-  profits: number[],
+  profits: Decimal[],
   mark: (card: T, best: boolean) => T
 ): CardGroup<T>[] => {
   const groups: [number, CardGroup<T>][] = [];
 
   for (const cluster of clusters(links)) {
-    const members = [...cluster].sort((first, second) => profits[second] - profits[first]);
+    const members = [...cluster].sort((first, second) => profits[second].cmp(profits[first]));
     let cards = members.map((index) => views[index]);
 
     if (cards.length > 1) {

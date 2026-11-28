@@ -1,6 +1,21 @@
+import type { Decimal } from 'decimal.js';
+
 import type { OrderBookLevel } from '../interfaces/order-book.js';
+import { decimal } from '../utils/decimal.js';
 
 const PAIR_SIZE = 2;
+
+export const asDecimal = (value: unknown): Decimal => {
+  try {
+    const parsed = decimal(
+      typeof value === 'number' || typeof value === 'string' ? value : Number(value)
+    );
+
+    return parsed.isNaN() ? decimal(0) : parsed;
+  } catch {
+    return decimal(0);
+  }
+};
 
 export const asFloat = (value: unknown): number => {
   const parsed = Number(value);
@@ -32,5 +47,5 @@ export const levelsFrom = (pairs: unknown): OrderBookLevel[] => {
 
   return pairs
     .filter((pair): pair is unknown[] => Array.isArray(pair) && pair.length >= PAIR_SIZE)
-    .map((pair) => ({ price: asFloat(pair[0]), qty: asFloat(pair[1]) }));
+    .map((pair) => ({ price: asDecimal(pair[0]), qty: asDecimal(pair[1]) }));
 };

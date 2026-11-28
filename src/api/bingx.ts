@@ -8,15 +8,16 @@ import {
   scaleLot,
 } from '../interfaces/exchange.js';
 import type { OrderBook } from '../interfaces/order-book.js';
+import { decimal } from '../utils/decimal.js';
 
 import { atMillis, FuturesExchange, splitMultiplier } from './futures.js';
-import { asFloat, asInt, asRecord, asRows, asString, levelsFrom } from './parsing.js';
+import { asDecimal, asFloat, asInt, asRecord, asRows, asString, levelsFrom } from './parsing.js';
 
 const PREMIUM_INDEX_URL = 'https://open-api.bingx.com/openApi/swap/v2/quote/premiumIndex';
 const DEPTH_URL = 'https://open-api.bingx.com/openApi/swap/v2/quote/depth?symbol={}&limit=20';
 const CONTRACTS_URL = 'https://open-api.bingx.com/openApi/swap/v2/quote/contracts';
 
-const DECIMAL_BASE = 10;
+const DECIMAL_BASE = decimal(10);
 const QUOTE = 'USDT';
 
 export class BingXFutures extends FuturesExchange {
@@ -51,12 +52,12 @@ export class BingXFutures extends FuturesExchange {
 
     return createFundingRate({
       exchange: this.name,
-      fundingRate: asFloat(item.lastFundingRate) * PERCENT,
+      fundingRate: asDecimal(item.lastFundingRate).mul(PERCENT),
       futuresLink: this.link(quoteSymbol),
-      indexPrice: asFloat(item.indexPrice),
+      indexPrice: asDecimal(item.indexPrice),
       intervalHours: asInt(item.fundingIntervalHours) || DEFAULT_INTERVAL_HOURS,
       lot: scaleLot(lot, multiplier),
-      markPrice: asFloat(item.markPrice),
+      markPrice: asDecimal(item.markPrice),
       multiplier,
       nextFundingAt: atMillis(asFloat(item.nextFundingTime)),
       rawSymbol,
@@ -87,9 +88,9 @@ export class BingXFutures extends FuturesExchange {
       asRows(asRecord(payload).data).map((item) => [
         asString(item.symbol),
         {
-          minNotional: asFloat(item.tradeMinUSDT),
-          minQty: asFloat(item.tradeMinQuantity),
-          qtyStep: DECIMAL_BASE ** -asInt(item.quantityPrecision),
+          minNotional: asDecimal(item.tradeMinUSDT),
+          minQty: asDecimal(item.tradeMinQuantity),
+          qtyStep: DECIMAL_BASE.pow(-asInt(item.quantityPrecision)),
         },
       ])
     );

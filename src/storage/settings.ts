@@ -1,6 +1,8 @@
 import type Database from 'better-sqlite3';
+import type { Decimal } from 'decimal.js';
 
 import { isRecord } from '../api/parsing.js';
+import { decimal } from '../utils/decimal.js';
 
 import { ensureSettingsTable, transaction } from './database.js';
 
@@ -47,6 +49,22 @@ export const savedNumber = (values: Record<string, unknown>, key: string): numbe
   const value = values[key];
 
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
+};
+
+export const savedDecimal = (values: Record<string, unknown>, key: string): Decimal | null => {
+  const value = values[key];
+
+  if (typeof value !== 'number' && typeof value !== 'string') {
+    return null;
+  }
+
+  try {
+    const parsed = decimal(value);
+
+    return parsed.isFinite() && Number.isFinite(parsed.toNumber()) ? parsed : null;
+  } catch {
+    return null;
+  }
 };
 
 export const savedNames = (

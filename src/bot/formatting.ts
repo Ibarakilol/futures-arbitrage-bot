@@ -1,3 +1,5 @@
+import type { Decimal } from 'decimal.js';
+
 import { HOUR, MINUTE } from '../constants/units.js';
 
 const PRICE_PRECISION = 13;
@@ -16,7 +18,7 @@ export const escapeHtml = (value: string, quote = true): string => {
   return escaped.replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 };
 
-export const fee = (value: number): string => {
+export const fee = (value: Decimal): string => {
   const text = value.toFixed(FEE_PLACES).replace(/0+$/, '');
   const fraction = text.split('.')[1] ?? '';
 
@@ -24,8 +26,8 @@ export const fee = (value: number): string => {
 };
 
 // Cap precision by integer digits to avoid showing float representation noise.
-export const price = (value: number): string => {
-  const whole = Number.isFinite(value) ? String(Math.trunc(Math.abs(value))).length : 0;
+export const price = (value: Decimal): string => {
+  const whole = value.isFinite() ? value.abs().trunc().toFixed(0).length : 0;
   const places = Math.max(0, Math.min(PRICE_PRECISION, FLOAT_DIGITS - whole));
 
   return value.toFixed(places).replace(/0+$/, '').replace(/\.$/, '');
@@ -58,13 +60,13 @@ export const clock = (value: Date | null): string => {
   return `${hours}:${minutes}`;
 };
 
-export const percent = (value: number, places = 4): string => {
+export const percent = (value: Decimal, places = 4): string => {
   const [whole = '0', fraction = ''] = value.toFixed(places).split('.');
 
   return `${whole}.${fraction.replace(/0+$/, '').padEnd(2, '0')}%`;
 };
 
-export const priceRange = (low: number, high: number, orders: number): string => {
+export const priceRange = (low: Decimal, high: Decimal, orders: number): string => {
   if (orders <= 1) {
     return `[${price(low)}](${orders})`;
   }

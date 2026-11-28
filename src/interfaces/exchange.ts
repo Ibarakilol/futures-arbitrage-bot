@@ -1,54 +1,58 @@
+import type { Decimal } from 'decimal.js';
+
+import { decimal } from '../utils/decimal.js';
+
 export const DEFAULT_INTERVAL_HOURS = 8;
 
 export interface LotRules {
-  minNotional: number;
-  minQty: number;
-  qtyStep: number;
+  minNotional: Decimal;
+  minQty: Decimal;
+  qtyStep: Decimal;
 }
 
 export interface FundingRate {
-  contractSize: number;
+  contractSize: Decimal;
   exchange: string;
-  fundingRate: number;
+  fundingRate: Decimal;
   futuresLink: string;
   hasPredictedRate: boolean;
-  indexPrice: number;
+  indexPrice: Decimal;
   intervalHours: number;
   lot: LotRules;
-  markPrice: number;
-  multiplier: number;
+  markPrice: Decimal;
+  multiplier: Decimal;
   nextFundingAt: Date | null;
-  predictedRate: number;
+  predictedRate: Decimal;
   rawSymbol: string;
   symbol: string;
 }
 
 export const EMPTY_LOT: LotRules = {
-  minNotional: 0,
-  minQty: 0,
-  qtyStep: 0,
+  minNotional: decimal(0),
+  minQty: decimal(0),
+  qtyStep: decimal(0),
 };
 
 type FundingRateInput = Partial<FundingRate> &
   Pick<FundingRate, 'exchange' | 'rawSymbol' | 'symbol'>;
 
 export const createFundingRate = (input: FundingRateInput): FundingRate => ({
-  contractSize: 1,
-  fundingRate: 0,
+  contractSize: decimal(1),
+  fundingRate: decimal(0),
   futuresLink: '',
   hasPredictedRate: false,
-  indexPrice: 0,
+  indexPrice: decimal(0),
   intervalHours: DEFAULT_INTERVAL_HOURS,
   lot: EMPTY_LOT,
-  markPrice: 0,
-  multiplier: 1,
+  markPrice: decimal(0),
+  multiplier: decimal(1),
   nextFundingAt: null,
-  predictedRate: 0,
+  predictedRate: decimal(0),
   ...input,
 });
 
-export const scaleLot = (lot: LotRules, factor: number): LotRules => ({
+export const scaleLot = (lot: LotRules, factor: Decimal): LotRules => ({
   minNotional: lot.minNotional,
-  minQty: lot.minQty * factor,
-  qtyStep: lot.qtyStep * factor,
+  minQty: lot.minQty.mul(factor),
+  qtyStep: lot.qtyStep.mul(factor),
 });

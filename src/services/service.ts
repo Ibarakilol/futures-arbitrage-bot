@@ -1,19 +1,21 @@
 import type Database from 'better-sqlite3';
+import type { Decimal } from 'decimal.js';
 
 import { DEFAULT_EXCHANGES, FUTURES_TAKER_FEES } from '../constants/exchanges.js';
 import { MINUTE } from '../constants/units.js';
 import type { EnrichedFuturesOpportunity } from '../interfaces/futures.js';
 import { Blacklist } from '../storage/blacklist.js';
-import { savedNames, savedNumber, SettingsStore } from '../storage/settings.js';
+import { savedDecimal, savedNames, savedNumber, SettingsStore } from '../storage/settings.js';
+import { decimal } from '../utils/decimal.js';
 
 import { clampLeverage } from './funding.js';
 import type { FundingMarket } from './market.js';
 import type { ExchangeRoles } from './roles.js';
 import { FuturesScanner, KEY_PARTS, TOP_N } from './scanner.js';
 
-const DEFAULT_VOLUME = 200;
+const DEFAULT_VOLUME = decimal(200);
 const DEFAULT_LEVERAGE = 3;
-const DEFAULT_ENTRY_MIN_PROFIT = 0.5;
+const DEFAULT_ENTRY_MIN_PROFIT = decimal('0.5');
 
 const SETTINGS_SCOPE = 'futures';
 
@@ -51,8 +53,8 @@ export class FuturesSettings {
   };
   volume = DEFAULT_VOLUME;
 
-  applyVolume(volume: number): number {
-    if (volume > 0 && Number.isFinite(volume)) {
+  applyVolume(volume: Decimal): Decimal {
+    if (volume.gt(0) && volume.isFinite()) {
       this.volume = volume;
     }
 
@@ -65,8 +67,8 @@ export class FuturesSettings {
     return this.leverage;
   }
 
-  setEntryMinProfit(minProfit: number): void {
-    if (minProfit >= 0 && Number.isFinite(minProfit)) {
+  setEntryMinProfit(minProfit: Decimal): void {
+    if (minProfit.gte(0) && minProfit.isFinite()) {
       this.entryMinProfit = minProfit;
     }
   }
@@ -104,7 +106,7 @@ export class FuturesService {
     this.opportunities.roles = this.roles;
   }
 
-  applyVolume(volume: number): number {
+  applyVolume(volume: Decimal): Decimal {
     const applied = this.settings.applyVolume(volume);
 
     this.opportunities.setVolume(applied);
@@ -131,13 +133,13 @@ export class FuturesService {
   }
 
   meetsThresholds(item: EnrichedFuturesOpportunity): boolean {
-    return item.netProfit >= this.settings.entryMinProfit;
+    return item.netProfit.gte(this.settings.entryMinProfit);
   }
 
   qualifiesForEntry(item: EnrichedFuturesOpportunity, now: Date = new Date()): boolean {
     const eventAt = item.opportunity.nextEventAt;
 
-    if (item.opportunity.firstTickProfit <= 0 || !eventAt) {
+    if (item.opportunity.firstTickProfit.lte(0) || !eventAt) {
       return false;
     }
 
@@ -158,12 +160,12 @@ export class FuturesService {
   saveSettings(): void {
     this.saved.write(this.scope, {
       alerts: this.settings.alerts,
-      entry_min_profit: this.settings.entryMinProfit,
+      entry_min_profit: this.settings.entryMinProfit.toString(),
       leverage: this.settings.leverage,
       long: [...this.settings.roles.buy].sort(),
       pinned: this.opportunities.pinnedOpportunities().map(([key]) => key),
       short: [...this.settings.roles.sell].sort(),
-      volume: this.settings.volume,
+      volume: this.settings.volume.toString(),
     });
   }
 
@@ -186,7 +188,7 @@ export class FuturesService {
   }
 
   private applySaved(saved: Record<string, unknown>): void {
-    const volume = savedNumber(saved, 'volume');
+    const volume = savedDecimal(saved, 'volume');
 
     if (volume !== null) {
       this.applyVolume(volume);
@@ -198,7 +200,7 @@ export class FuturesService {
       this.applyLeverage(Math.trunc(leverage));
     }
 
-    const entry = savedNumber(saved, 'entry_min_profit');
+    const entry = savedDecimal(saved, 'entry_min_profit');
 
     if (entry !== null) {
       this.settings.setEntryMinProfit(entry);

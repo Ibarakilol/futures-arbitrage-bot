@@ -8,7 +8,7 @@ import {
 import type { OrderBook } from '../interfaces/order-book.js';
 
 import { atMillis, FuturesExchange, splitMultiplier } from './futures.js';
-import { asFloat, asInt, asRecord, asRows, asString, levelsFrom } from './parsing.js';
+import { asDecimal, asFloat, asInt, asRecord, asRows, asString, levelsFrom } from './parsing.js';
 
 const BASE = 'https://api.bybit.com';
 const PAGE_LIMIT = 1000;
@@ -42,21 +42,21 @@ export class BybitFutures extends FuturesExchange {
       found.push(
         createFundingRate({
           exchange: this.name,
-          fundingRate: asFloat(row.fundingRate) * PERCENT,
+          fundingRate: asDecimal(row.fundingRate).mul(PERCENT),
           futuresLink: `https://www.bybit.com/trade/usdt/${rawSymbol}`,
-          indexPrice: asFloat(row.indexPrice),
+          indexPrice: asDecimal(row.indexPrice),
           intervalHours:
             Math.floor(asInt(contract.fundingInterval) / MINUTES_PER_HOUR) ||
             DEFAULT_INTERVAL_HOURS,
           lot: scaleLot(
             {
-              minNotional: asFloat(lot.minNotionalValue),
-              minQty: asFloat(lot.minOrderQty),
-              qtyStep: asFloat(lot.qtyStep),
+              minNotional: asDecimal(lot.minNotionalValue),
+              minQty: asDecimal(lot.minOrderQty),
+              qtyStep: asDecimal(lot.qtyStep),
             },
             multiplier
           ),
-          markPrice: asFloat(row.markPrice),
+          markPrice: asDecimal(row.markPrice),
           multiplier,
           nextFundingAt: atMillis(asFloat(row.nextFundingTime)),
           rawSymbol,

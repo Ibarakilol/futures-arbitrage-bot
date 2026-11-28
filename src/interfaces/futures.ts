@@ -1,35 +1,37 @@
+import type { Decimal } from 'decimal.js';
+
 import type { FundingRate } from './exchange.js';
 
 export interface FuturesOpportunity {
   buy: FundingRate;
-  buyPredictedRate: number;
-  buyTickProfit: number;
-  firstTickProfit: number;
+  buyPredictedRate: Decimal;
+  buyTickProfit: Decimal;
+  firstTickProfit: Decimal;
   nextEventAt: Date | null;
-  predictedRateSpread: number;
-  priceSpread: number;
-  rateSpread: number;
-  roundTripFees: number;
+  predictedRateSpread: Decimal;
+  priceSpread: Decimal;
+  rateSpread: Decimal;
+  roundTripFees: Decimal;
   sell: FundingRate;
-  sellPredictedRate: number;
-  sellTickProfit: number;
+  sellPredictedRate: Decimal;
+  sellTickProfit: Decimal;
   symbol: string;
-  volumePerExchange: number;
+  volumePerExchange: Decimal;
 }
 
 export interface EnrichedFuturesOpportunity {
-  entrySpread: number;
-  exitSpread: number;
+  entrySpread: Decimal;
+  exitSpread: Decimal;
   key: string;
-  longEntryPrice: number;
+  longEntryPrice: Decimal;
   longLevels: number;
-  longPriceHigh: number;
-  longPriceLow: number;
-  matchedQty: number;
-  netProfit: number;
+  longPriceHigh: Decimal;
+  longPriceLow: Decimal;
+  matchedQty: Decimal;
+  netProfit: Decimal;
   opportunity: FuturesOpportunity;
-  shortEntryPrice: number;
+  shortEntryPrice: Decimal;
   shortLevels: number;
-  shortPriceHigh: number;
-  shortPriceLow: number;
+  shortPriceHigh: Decimal;
+  shortPriceLow: Decimal;
 }

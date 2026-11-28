@@ -53,7 +53,7 @@ export const buildAlerts = (service: FuturesService): Alert[] => {
     size: group.cards.length,
   }));
 
-  return alerts.sort((first, second) => second.best.netProfit - first.best.netProfit);
+  return alerts.sort((first, second) => second.best.netProfit.cmp(first.best.netProfit));
 };
 
 export const alertText = (fresh: Alert[], text: string): string => {

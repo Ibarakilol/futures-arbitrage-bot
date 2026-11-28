@@ -1,8 +1,10 @@
+import type { Decimal } from 'decimal.js';
 import type { Bot } from 'grammy';
 import type { InlineKeyboardButton, InlineKeyboardMarkup } from 'grammy/types';
 
 import { MAX_LEVERAGE, MIN_LEVERAGE } from '../../services/funding.js';
 import type { FuturesService } from '../../services/service.js';
+import { decimal } from '../../utils/decimal.js';
 import type { BotContext } from '../context.js';
 import { editText } from '../messages.js';
 
@@ -20,16 +22,20 @@ const SETTING_FIELDS = [
   { field: 'min_profit', label: '💰 Мин. прибыль' },
 ] as const;
 
-const parseNumber = (value: string): number | null => {
+const parseNumber = (value: string): Decimal | null => {
   const text = value.trim().replace(/,/g, '.');
 
   if (!text) {
     return null;
   }
 
-  const parsed = Number(text);
+  try {
+    const parsed = decimal(text);
 
-  return Number.isFinite(parsed) ? parsed : null;
+    return parsed.isFinite() && Number.isFinite(parsed.toNumber()) ? parsed : null;
+  } catch {
+    return null;
+  }
 };
 
 const settingsText = (service: FuturesService): string => {
@@ -41,7 +47,7 @@ const settingsText = (service: FuturesService): string => {
     `Макс. плечо: ${settings.leverage}×\n` +
     `Мин. прибыль: $${settings.entryMinProfit.toFixed(2)}\n` +
     `Уведомления: ${settings.alerts ? 'включены' : 'выключены'} (за 10 минут до выплаты)\n` +
-    `Объём на каждую ногу: $${(settings.volume * settings.leverage).toFixed(2)}`
+    `Объём на каждую ногу: $${settings.volume.mul(settings.leverage).toFixed(2)}`
   );
 };
 
@@ -78,12 +84,12 @@ const settingsKeyboard = (service: FuturesService): InlineKeyboardMarkup => {
   return { inline_keyboard: rows };
 };
 
-const applyValue = (service: FuturesService, field: string, value: number): boolean => {
-  if (field === 'volume' && value > 0) {
+const applyValue = (service: FuturesService, field: string, value: Decimal): boolean => {
+  if (field === 'volume' && value.gt(0)) {
     service.applyVolume(value);
-  } else if (field === 'leverage' && value >= MIN_LEVERAGE) {
-    service.applyLeverage(Math.trunc(value));
-  } else if (field === 'min_profit' && value >= 0) {
+  } else if (field === 'leverage' && value.gte(MIN_LEVERAGE)) {
+    service.applyLeverage(value.trunc().toNumber());
+  } else if (field === 'min_profit' && value.gte(0)) {
     service.settings.setEntryMinProfit(value);
   } else {
     return false;

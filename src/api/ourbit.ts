@@ -1,3 +1,5 @@
+import type { Decimal } from 'decimal.js';
+
 import { PERCENT } from '../constants/units.js';
 import {
   createFundingRate,
@@ -6,9 +8,10 @@ import {
   scaleLot,
 } from '../interfaces/exchange.js';
 import type { OrderBook } from '../interfaces/order-book.js';
+import { decimal } from '../utils/decimal.js';
 
 import { atMillis, FuturesExchange, splitMultiplier } from './futures.js';
-import { asFloat, asInt, asRecord, asRows, asString, levelsFrom } from './parsing.js';
+import { asDecimal, asFloat, asInt, asRecord, asRows, asString, levelsFrom } from './parsing.js';
 
 const BASE = 'https://futures.ourbit.com/api/v1/contract';
 
@@ -20,6 +23,12 @@ const DEPTH_URL = `${BASE}/depth/{}`;
 const QUOTE_SUFFIX = '_USDT';
 const BUSY_CODE = 510;
 const REQUEST_INTERVAL = 0.2;
+
+const positiveOrOne = (value: unknown): Decimal => {
+  const parsed = asDecimal(value);
+
+  return parsed.isZero() ? decimal(1) : parsed;
+};
 
 export class OurbitFutures extends FuturesExchange {
   readonly busyCodes = new Set([BUSY_CODE]);
@@ -91,24 +100,24 @@ export class OurbitFutures extends FuturesExchange {
   ): FundingRate {
     const rawSymbol = asString(item.symbol);
     const [symbol, multiplier] = splitMultiplier(rawSymbol.replace(/_/g, ''));
-    const contractSize = asFloat(contract.contractSize) || 1;
+    const contractSize = positiveOrOne(contract.contractSize);
 
     return createFundingRate({
       contractSize,
       exchange: this.name,
-      fundingRate: asFloat(item.fundingRate) * PERCENT,
+      fundingRate: asDecimal(item.fundingRate).mul(PERCENT),
       futuresLink: `https://futures.ourbit.com/exchange/${rawSymbol}`,
-      indexPrice: asFloat(price.indexPrice),
+      indexPrice: asDecimal(price.indexPrice),
       intervalHours: asInt(item.collectCycle) || DEFAULT_INTERVAL_HOURS,
       lot: scaleLot(
         {
-          minNotional: 0,
-          minQty: contractSize * (asFloat(contract.minVol) || 1),
-          qtyStep: contractSize * (asFloat(contract.volUnit) || 1),
+          minNotional: decimal(0),
+          minQty: contractSize.mul(positiveOrOne(contract.minVol)),
+          qtyStep: contractSize.mul(positiveOrOne(contract.volUnit)),
         },
         multiplier
       ),
-      markPrice: asFloat(price.fairPrice),
+      markPrice: asDecimal(price.fairPrice),
       multiplier,
       nextFundingAt: atMillis(asFloat(item.nextSettleTime)),
       rawSymbol,

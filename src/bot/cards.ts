@@ -1,3 +1,5 @@
+import type { Decimal } from 'decimal.js';
+
 import type { FundingRate } from '../interfaces/exchange.js';
 import type { EnrichedFuturesOpportunity } from '../interfaces/futures.js';
 import { slicePlan } from '../services/execution.js';
@@ -30,15 +32,15 @@ export interface Card {
   text: string;
 }
 
-const signedFixed = (value: number, digits: number): string =>
-  `${value >= 0 ? '+' : ''}${value.toFixed(digits)}`;
+const signedFixed = (value: Decimal, digits: number): string =>
+  `${value.isNeg() ? '' : '+'}${value.toFixed(digits)}`;
 
-const rate = (value: number): string => `${signedFixed(value, 4)}%`;
+const rate = (value: Decimal): string => `${signedFixed(value, 4)}%`;
 
-const sidePrice = (value: number, multiplier: number): string =>
-  price(multiplier > 1 ? value / multiplier : value);
+const sidePrice = (value: Decimal, multiplier: Decimal): string =>
+  price(multiplier.gt(1) ? value.div(multiplier) : value);
 
-const eventLine = (amount: number, at: Date | null, profit: number): string => {
+const eventLine = (amount: Decimal, at: Date | null, profit: Decimal): string => {
   const payout = `Выплата: <b>$${signedFixed(amount, 2)}</b>`;
   const net = `прибыль <b>$${signedFixed(profit, 2)}</b>`;
 
@@ -55,7 +57,7 @@ const eventLine = (amount: number, at: Date | null, profit: number): string => {
   return `${payout} в ${clock(at)}, через ${duration(left)}, ${net}`;
 };
 
-const positionLine = (parts: number[], coin: string): string => {
+const positionLine = (parts: Decimal[], coin: string): string => {
   if (parts.length < 2) {
     return 'Позиция: одним ордером';
   }
@@ -85,10 +87,10 @@ const leg = (
   title: string,
   marker: string,
   fundingRate: FundingRate,
-  predicted: number,
-  tick: number,
+  predicted: Decimal,
+  tick: Decimal,
   coins: string,
-  cost: number,
+  cost: Decimal,
   range: string
 ): string =>
   `${marker} <b>${title} · <a href="${escapeHtml(fundingRate.futuresLink, true)}">${escapeHtml(fundingRate.exchange)}</a></b>\n` +
@@ -125,7 +127,7 @@ const cardText = (item: EnrichedFuturesOpportunity, pinned: boolean): string => 
     opportunity.buyPredictedRate,
     opportunity.buyTickProfit,
     coins,
-    item.matchedQty * item.longEntryPrice,
+    item.matchedQty.mul(item.longEntryPrice),
     priceRange(item.longPriceLow, item.longPriceHigh, item.longLevels)
   );
   const shortLeg = leg(
@@ -135,7 +137,7 @@ const cardText = (item: EnrichedFuturesOpportunity, pinned: boolean): string => 
     opportunity.sellPredictedRate,
     opportunity.sellTickProfit,
     coins,
-    item.matchedQty * item.shortEntryPrice,
+    item.matchedQty.mul(item.shortEntryPrice),
     priceRange(item.shortPriceLow, item.shortPriceHigh, item.shortLevels)
   );
 

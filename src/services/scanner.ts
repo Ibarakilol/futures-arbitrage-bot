@@ -1,3 +1,5 @@
+import type { Decimal } from 'decimal.js';
+
 import type { OrderBookFetcher } from '../api/base.js';
 import { fetchMany } from '../api/fetch.js';
 import { bookKeyOf } from '../api/order-book.js';
@@ -5,6 +7,7 @@ import { PERCENT } from '../constants/units.js';
 import type { FundingRate } from '../interfaces/exchange.js';
 import type { EnrichedFuturesOpportunity, FuturesOpportunity } from '../interfaces/futures.js';
 import type { BookKey, OrderBook } from '../interfaces/order-book.js';
+import { decimal, minDecimal } from '../utils/decimal.js';
 
 import {
   executionPriceForUsd,
@@ -20,7 +23,7 @@ import type { ExchangeRoles } from './roles.js';
 export const TOP_N = 10;
 const DISCOVERY_LIMIT = 50;
 
-const MIN_VOLUME = 10;
+const MIN_VOLUME = decimal(10);
 
 export const KEY_PARTS = 3;
 
@@ -57,12 +60,12 @@ const entryExitPrices = (
 };
 
 // Both legs get the same coin quantity, not the same USD volume.
-export const matchedQty = (volume: number, longPrice: number, shortPrice: number): number => {
-  if (longPrice <= 0 || shortPrice <= 0) {
-    return 0;
+export const matchedQty = (volume: Decimal, longPrice: Decimal, shortPrice: Decimal): Decimal => {
+  if (longPrice.lte(0) || shortPrice.lte(0)) {
+    return decimal(0);
   }
 
-  return Math.min(volume / longPrice, volume / shortPrice);
+  return minDecimal(volume.div(longPrice), volume.div(shortPrice));
 };
 
 // The entry volume is a cap: a thinner book shrinks the trade instead of dropping it.
@@ -70,11 +73,11 @@ export const usableVolume = (
   buyBook: OrderBook,
   sellBook: OrderBook,
   opportunity: FuturesOpportunity
-): number => {
+): Decimal => {
   const buySize = opportunity.buy.contractSize;
   const sellSize = opportunity.sell.contractSize;
 
-  return Math.min(
+  return minDecimal(
     opportunity.volumePerExchange,
     usdDepth(buyBook.asks, buySize),
     usdDepth(sellBook.bids, sellSize),
@@ -87,20 +90,20 @@ export const enrich = (
   opportunity: FuturesOpportunity,
   buyBook: OrderBook,
   sellBook: OrderBook,
-  marginLimit?: number
+  marginLimit?: Decimal
 ): EnrichedFuturesOpportunity | null => {
   let volume = usableVolume(buyBook, sellBook, opportunity);
 
   if (
-    volume < MIN_VOLUME ||
-    (marginLimit !== undefined && (marginLimit <= 0 || !Number.isFinite(marginLimit)))
+    volume.lt(MIN_VOLUME) ||
+    (marginLimit !== undefined && (marginLimit.lte(0) || !marginLimit.isFinite()))
   ) {
     return null;
   }
 
   let effective = opportunity;
 
-  if (volume < opportunity.volumePerExchange) {
+  if (volume.lt(opportunity.volumePerExchange)) {
     effective = buildFuturesOpportunity(
       opportunity.symbol,
       opportunity.buy,
@@ -136,15 +139,15 @@ export const enrich = (
   }
 
   return {
-    entrySpread: ((entrySell - entryBuy) / entryBuy) * PERCENT,
-    exitSpread: ((exitSell - exitBuy) / exitBuy) * PERCENT,
+    entrySpread: entrySell.sub(entryBuy).div(entryBuy).mul(PERCENT),
+    exitSpread: exitSell.sub(exitBuy).div(exitBuy).mul(PERCENT),
     key: opportunityKey(effective),
     longEntryPrice: entryBuy,
     longLevels: prices.entryBuy.levels,
     longPriceHigh: prices.entryBuy.lastPrice,
     longPriceLow: prices.entryBuy.bestPrice,
     matchedQty: qty,
-    netProfit: effective.firstTickProfit - effective.roundTripFees,
+    netProfit: effective.firstTickProfit.sub(effective.roundTripFees),
     opportunity: effective,
     shortEntryPrice: entrySell,
     shortLevels: prices.entrySell.levels,
@@ -158,7 +161,7 @@ export class FuturesScanner {
   excluded: ((exchange: string, symbol: string) => boolean) | null = null;
   leverage: number;
   roles: ExchangeRoles | null = null;
-  volume: number;
+  volume: Decimal;
   private readonly orderBooks: Map<string, OrderBookFetcher>;
   private readonly topN: number;
   private cached: EnrichedFuturesOpportunity[] = [];
@@ -168,7 +171,7 @@ export class FuturesScanner {
 
   constructor(
     topN: number,
-    volume: number,
+    volume: Decimal,
     leverage: number,
     market: FundingMarket,
     orderBooks?: Map<string, OrderBookFetcher>
@@ -184,7 +187,7 @@ export class FuturesScanner {
     return this.isReady;
   }
 
-  setVolume(volume: number): void {
+  setVolume(volume: Decimal): void {
     this.volume = volume;
   }
 
@@ -232,7 +235,7 @@ export class FuturesScanner {
 
     if (item) {
       this.cached = [...this.cached, item]
-        .sort((first, second) => second.netProfit - first.netProfit)
+        .sort((first, second) => second.netProfit.cmp(first.netProfit))
         .slice(0, this.topN);
     }
   }
@@ -289,7 +292,7 @@ export class FuturesScanner {
     const ranked = [...enriched]
       .filter(([key]) => !this.pinned.includes(key))
       .map(([, item]) => item)
-      .sort((first, second) => second.netProfit - first.netProfit);
+      .sort((first, second) => second.netProfit.cmp(first.netProfit));
 
     this.cached = ranked.slice(0, this.topN);
     this.pinnedItems = new Map(this.pinned.map((key) => [key, enriched.get(key) ?? null]));
@@ -326,7 +329,7 @@ export class FuturesScanner {
       const sell = byExchange.get(sellExchange);
 
       if (buy && sell) {
-        found.push(buildFuturesOpportunity(symbol, buy, sell, this.volume * this.leverage));
+        found.push(buildFuturesOpportunity(symbol, buy, sell, this.volume.mul(this.leverage)));
       }
     }
 
