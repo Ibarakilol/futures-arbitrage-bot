@@ -10,6 +10,7 @@ services:
       - path: .env
         required: false
     environment:
+      DB_PATH: /data/app.db
       TZ: ${TZ:-Europe/Moscow}
     volumes:
       - data:/data
