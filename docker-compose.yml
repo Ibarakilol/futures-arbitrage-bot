@@ -9,6 +9,10 @@ services:
     env_file:
       - path: .env
         required: false
+    environment:
+      TZ: ${TZ:-Europe/Moscow}
+    volumes:
+      - data:/data
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -18,3 +22,6 @@ services:
       options:
         max-size: 10m
         max-file: '3'
+
+volumes:
+  data:

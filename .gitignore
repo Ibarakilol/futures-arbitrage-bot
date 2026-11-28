@@ -5,6 +5,10 @@ dist/
 # Dependencies
 node_modules/
 
+# App database
+*.db
+*.db-*
+
 # Environments
 .env*
 !.env.example
