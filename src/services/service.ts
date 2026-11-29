@@ -13,7 +13,7 @@ import type { FundingMarket } from './market.js';
 import type { ExchangeRoles } from './roles.js';
 import { FuturesScanner, KEY_PARTS, TOP_N } from './scanner.js';
 
-const DEFAULT_VOLUME = decimal(200);
+const DEFAULT_VOLUME = decimal(2000);
 const DEFAULT_LEVERAGE = 3;
 const DEFAULT_ENTRY_MIN_PROFIT = decimal('0.5');
 
