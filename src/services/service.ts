@@ -15,7 +15,7 @@ import { FuturesScanner, KEY_PARTS, TOP_N } from './scanner.js';
 
 const DEFAULT_VOLUME = decimal(2000);
 const DEFAULT_LEVERAGE = 3;
-const DEFAULT_ENTRY_MIN_PROFIT = decimal('0.5');
+const DEFAULT_ENTRY_MIN_PROFIT = decimal(1);
 
 const SETTINGS_SCOPE = 'futures';
 
