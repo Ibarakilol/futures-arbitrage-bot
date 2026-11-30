@@ -5,6 +5,7 @@ import { decimal } from '../utils/decimal.js';
 export const DEFAULT_EXCHANGES: ReadonlySet<string> = new Set([
   'Binance',
   'BingX',
+  'Bitunix',
   'Bybit',
   'Ourbit',
 ]);
@@ -14,6 +15,7 @@ export const PROXY_EXCHANGES: ReadonlySet<string> = new Set(['Binance', 'BingX',
 export const FUTURES_TAKER_FEES: Readonly<Record<string, Decimal>> = {
   Binance: decimal('0.05'),
   BingX: decimal('0.05'),
+  Bitunix: decimal('0.06'),
   Bybit: decimal('0.055'),
   Ourbit: decimal('0.02'),
 };
