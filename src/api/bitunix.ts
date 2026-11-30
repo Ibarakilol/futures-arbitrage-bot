@@ -1,4 +1,3 @@
-import { PERCENT } from '../constants/units.js';
 import {
   createFundingRate,
   DEFAULT_INTERVAL_HOURS,
@@ -59,7 +58,7 @@ export class BitunixFutures extends FuturesExchange {
       found.push(
         createFundingRate({
           exchange: this.name,
-          fundingRate: asDecimal(row.fundingRate).mul(PERCENT),
+          fundingRate: asDecimal(row.fundingRate),
           futuresLink: `https://www.bitunix.com/contract-trade/${rawSymbol}`,
           indexPrice: asDecimal(row.indexPrice),
           intervalHours: asInt(row.fundingInterval) || DEFAULT_INTERVAL_HOURS,
