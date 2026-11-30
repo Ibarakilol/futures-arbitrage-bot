@@ -42,19 +42,19 @@ const sidePrice = (value: Decimal, multiplier: Decimal): string =>
 
 const eventLine = (amount: Decimal, at: Date | null, profit: Decimal): string => {
   const payout = `Выплата: <b>$${signedFixed(amount, 2)}</b>`;
-  const net = `прибыль <b>$${signedFixed(profit, 2)}</b>`;
+  const net = `💰 Прибыль: <b>$${signedFixed(profit, 2)}</b>`;
 
   if (!at) {
-    return `${payout}, ${net}. Выплаты ног не совпадают: на первом тике заплатит только одна`;
+    return `${payout}\n${net}\nВыплаты ног не совпадают: на первом тике заплатит только одна`;
   }
 
   const left = (at.getTime() - Date.now()) / 1000;
 
   if (left <= 0) {
-    return `${payout}, ${net}. Обновляем время выплаты`;
+    return `${payout}\n${net}\nОбновляем время выплаты`;
   }
 
-  return `${payout} в ${clock(at)}, через ${duration(left)}, ${net}`;
+  return `${payout} в ${clock(at)}, через ${duration(left)}\n${net}`;
 };
 
 const positionLine = (parts: Decimal[], coin: string): string => {
@@ -146,9 +146,9 @@ const cardText = (item: EnrichedFuturesOpportunity, pinned: boolean): string => 
     longLeg,
     shortLeg,
     [
-      `Спред: ставка <b>${percent(opportunity.rateSpread)}</b>, ` +
-        `прогнозный <b>${percent(opportunity.predictedRateSpread)}</b>, ` +
-        `цена <b>${percent(opportunity.priceSpread, 3)}</b>`,
+      `Ставка: <b>${percent(opportunity.rateSpread)}</b>`,
+      `Прогнозный: <b>${percent(opportunity.predictedRateSpread)}</b>`,
+      `Цена: <b>${percent(opportunity.priceSpread, 3)}</b>`,
       `Комиссии: <b>$${fee(opportunity.roundTripFees)}</b>`,
       `По стакану: вход ${signedFixed(item.entrySpread, 3)}%, выход ${signedFixed(item.exitSpread, 3)}%`,
     ].join('\n'),
