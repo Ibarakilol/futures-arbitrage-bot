@@ -8,12 +8,10 @@ import { decimal } from '../../utils/decimal.js';
 import type { BotContext } from '../context.js';
 import { editText } from '../messages.js';
 
-const REPLY_HINT = 'Ответ числом';
-
 const LABELS: Record<string, string> = {
-  leverage: `Макс. плечо (${MIN_LEVERAGE}–${MAX_LEVERAGE})`,
-  min_profit: 'Мин. прибыль, $',
-  volume: 'Лимит входа, $',
+  leverage: `Макс. плечо (${MIN_LEVERAGE}–${MAX_LEVERAGE}):`,
+  min_profit: 'Мин. прибыль в $:',
+  volume: 'Лимит входа в $:',
 };
 
 const SETTING_FIELDS = [
@@ -112,7 +110,7 @@ export const registerSettingsHandlers = (bot: Bot<BotContext>): void => {
 
     if (field in LABELS && ctx.callbackQuery.message) {
       ctx.pending.ask(ctx.from.id, field);
-      await ctx.reply(`${LABELS[field]}\n${REPLY_HINT}`);
+      await ctx.reply(LABELS[field]);
     }
 
     await ctx.answerCallbackQuery();
