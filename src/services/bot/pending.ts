@@ -1,6 +1,6 @@
 import type { MiddlewareFn } from 'grammy';
 
-import { MINUTE } from '../constants/units.js';
+import { MINUTE } from '../../constants/units.js';
 
 import type { BotContext } from './context.js';
 

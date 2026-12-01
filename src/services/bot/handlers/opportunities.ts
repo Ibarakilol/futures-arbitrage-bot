@@ -1,6 +1,6 @@
 import type { Bot } from 'grammy';
 
-import { KEY_PARTS } from '../../services/scanner.js';
+import { KEY_PARTS } from '../../scanner.js';
 import type { BotContext } from '../context.js';
 import { editText } from '../messages.js';
 import { cardView, listView, type View } from '../views.js';

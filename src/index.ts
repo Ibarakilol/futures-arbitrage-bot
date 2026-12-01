@@ -1,6 +1,6 @@
-import { run } from './bot/app.js';
 import { type AppSettings, loadSettings } from './config/env.js';
-import { logger } from './logger.js';
+import { run } from './services/bot/app.js';
+import { logger } from './utils/logger.js';
 
 const log = logger('app');
 

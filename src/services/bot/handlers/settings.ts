@@ -2,9 +2,9 @@ import type { Decimal } from 'decimal.js';
 import type { Bot } from 'grammy';
 import type { InlineKeyboardButton, InlineKeyboardMarkup } from 'grammy/types';
 
-import { MAX_LEVERAGE, MIN_LEVERAGE } from '../../services/funding.js';
-import type { FuturesService } from '../../services/service.js';
-import { decimal } from '../../utils/decimal.js';
+import { decimal } from '../../../utils/decimal.js';
+import { MAX_LEVERAGE, MIN_LEVERAGE } from '../../funding.js';
+import type { FuturesService } from '../../service.js';
 import type { BotContext } from '../context.js';
 import { editText } from '../messages.js';
 

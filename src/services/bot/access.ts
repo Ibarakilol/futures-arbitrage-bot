@@ -1,6 +1,6 @@
 import type { MiddlewareFn } from 'grammy';
 
-import type { FuturesService } from '../services/service.js';
+import type { FuturesService } from '../service.js';
 
 import type { BotContext } from './context.js';
 

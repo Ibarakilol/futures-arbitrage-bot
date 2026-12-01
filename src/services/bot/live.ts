@@ -1,9 +1,9 @@
 import { type Bot, GrammyError, HttpError } from 'grammy';
 import type { InlineKeyboardMarkup } from 'grammy/types';
 
-import { HOUR } from '../constants/units.js';
-import { logger } from '../logger.js';
-import type { FuturesService } from '../services/service.js';
+import { HOUR } from '../../constants/units.js';
+import { logger } from '../../utils/logger.js';
+import type { FuturesService } from '../service.js';
 
 import type { BotContext } from './context.js';
 import { isNotModified } from './messages.js';

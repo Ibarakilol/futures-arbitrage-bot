@@ -1,11 +1,11 @@
 import { type Bot, GrammyError, HttpError } from 'grammy';
 
-import type { EnrichedFuturesOpportunity } from '../interfaces/futures.js';
-import { logger } from '../logger.js';
-import { groupCards } from '../services/grouping.js';
-import { opportunityLinks } from '../services/scanner.js';
-import type { FuturesService } from '../services/service.js';
-import type { SettingsStore } from '../storage/settings.js';
+import type { EnrichedFuturesOpportunity } from '../../interfaces/futures.js';
+import type { SettingsStore } from '../../storage/settings.js';
+import { logger } from '../../utils/logger.js';
+import { groupCards } from '../grouping.js';
+import { opportunityLinks } from '../scanner.js';
+import type { FuturesService } from '../service.js';
 
 import { cardOf } from './cards.js';
 import type { BotContext } from './context.js';

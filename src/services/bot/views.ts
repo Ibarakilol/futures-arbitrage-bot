@@ -1,6 +1,6 @@
 import type { InlineKeyboardMarkup } from 'grammy/types';
 
-import type { FuturesService } from '../services/service.js';
+import type { FuturesService } from '../service.js';
 
 import { findCard, listedCards, pinnedCards } from './cards.js';
 import { exchangesNotResponded } from './formatting.js';

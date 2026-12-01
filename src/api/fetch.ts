@@ -1,7 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
 
 import type { BookKey, OrderBook } from '../interfaces/order-book.js';
-import { logger } from '../logger.js';
+import { logger } from '../utils/logger.js';
 
 import type { OrderBookFetcher } from './base.js';
 import { bookKeyOf } from './order-book.js';

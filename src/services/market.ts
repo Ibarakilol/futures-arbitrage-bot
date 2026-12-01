@@ -3,8 +3,8 @@ import { sharedBooks } from '../api/books.js';
 import { ExchangeFeed } from '../api/feed.js';
 import type { FundingFetcher } from '../api/futures.js';
 import type { FundingRate } from '../interfaces/exchange.js';
-import { logger } from '../logger.js';
 import { createDeferred, type Deferred } from '../utils/deferred.js';
+import { logger } from '../utils/logger.js';
 
 const log = logger('futures.market');
 

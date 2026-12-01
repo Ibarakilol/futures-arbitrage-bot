@@ -1,12 +1,12 @@
 import type { Decimal } from 'decimal.js';
 
-import { PERCENT } from '../constants/units.js';
-import type { FundingRate } from '../interfaces/exchange.js';
-import type { EnrichedFuturesOpportunity } from '../interfaces/futures.js';
-import { slicePlan } from '../services/execution.js';
-import { groupCards } from '../services/grouping.js';
-import { opportunityLinks } from '../services/scanner.js';
-import type { FuturesService } from '../services/service.js';
+import { PERCENT } from '../../constants/units.js';
+import type { FundingRate } from '../../interfaces/exchange.js';
+import type { EnrichedFuturesOpportunity } from '../../interfaces/futures.js';
+import { slicePlan } from '../execution.js';
+import { groupCards } from '../grouping.js';
+import { opportunityLinks } from '../scanner.js';
+import type { FuturesService } from '../service.js';
 
 import {
   clock,

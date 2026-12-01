@@ -1,6 +1,6 @@
 import type { Context } from 'grammy';
 
-import type { FuturesService } from '../services/service.js';
+import type { FuturesService } from '../service.js';
 
 import type { LiveViews } from './live.js';
 import type { PendingInputs } from './pending.js';

@@ -1,6 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises';
 
-import { logger } from '../logger.js';
+import { logger } from './logger.js';
 
 const log = logger('core.loops');
 

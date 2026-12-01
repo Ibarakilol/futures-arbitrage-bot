@@ -8,8 +8,8 @@ import {
   scaleLot,
 } from '../interfaces/exchange.js';
 import type { OrderBook } from '../interfaces/order-book.js';
-import { logger } from '../logger.js';
 import { decimal } from '../utils/decimal.js';
+import { logger } from '../utils/logger.js';
 
 import { atMillis, FuturesExchange, splitMultiplier } from './futures.js';
 import { asDecimal, asFloat, asInt, asRecord, asRows, asString, levelsFrom } from './parsing.js';

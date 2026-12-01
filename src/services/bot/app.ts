@@ -1,13 +1,13 @@
 import { Bot } from 'grammy';
 
-import { HttpClient } from '../api/http-client.js';
-import type { AppSettings } from '../config/env.js';
-import { DATABASE_FILE } from '../constants/storage.js';
-import { logger } from '../logger.js';
-import { FuturesRuntime } from '../services/runtime.js';
-import { connect } from '../storage/database.js';
-import { SettingsStore } from '../storage/settings.js';
-import { runLoop } from '../utils/run-loop.js';
+import { HttpClient } from '../../api/http-client.js';
+import type { AppSettings } from '../../config/env.js';
+import { DATABASE_FILE } from '../../constants/storage.js';
+import { connect } from '../../storage/database.js';
+import { SettingsStore } from '../../storage/settings.js';
+import { logger } from '../../utils/logger.js';
+import { runLoop } from '../../utils/run-loop.js';
+import { FuturesRuntime } from '../runtime.js';
 
 import { registerHandlers } from './handlers/index.js';
 import { COMMANDS } from './handlers/start.js';

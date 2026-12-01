@@ -1,5 +1,5 @@
 import { MINUTE } from '../constants/units.js';
-import { logger } from '../logger.js';
+import { logger } from '../utils/logger.js';
 import { runLoop } from '../utils/run-loop.js';
 
 import type { FundingMarket } from './market.js';

@@ -1,8 +1,8 @@
 import type { Bot } from 'grammy';
 import type { InlineKeyboardButton, InlineKeyboardMarkup } from 'grammy/types';
 
-import type { FuturesService } from '../../services/service.js';
-import { BlacklistError } from '../../storage/blacklist.js';
+import { BlacklistError } from '../../../storage/blacklist.js';
+import type { FuturesService } from '../../service.js';
 import type { BotContext } from '../context.js';
 import { escapeHtml } from '../formatting.js';
 import { editText } from '../messages.js';
