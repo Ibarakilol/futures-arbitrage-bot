@@ -8,7 +8,7 @@ import { escapeHtml } from '../formatting.js';
 import { editText } from '../messages.js';
 
 const ADD_FIELD = 'blacklist';
-const ADD_PROMPT = 'Укажите SYMBOL [БИРЖА] чтобы добавить в черный список:';
+const ADD_PROMPT = 'Укажите SYMBOL [БИРЖА], чтобы добавить в черный список:';
 const ALL_EXCHANGES = 'все биржи';
 
 const blacklistText = (service: FuturesService): string => {
