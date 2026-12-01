@@ -1,4 +1,4 @@
-# TypeScript Project Code Style Guide
+# TypeScript Code Style Guide
 
 ## Contents
 
@@ -136,7 +136,7 @@ The rule does not apply to dictionaries with computed keys (`[InvoiceStatus.PAID
 ## 1.4. File structure
 
 - All TypeScript files of the application live in the `src` directory. Configuration files stay in the repository root.
-- A project has one explicit entry point, usually `src/index.ts`. Frameworks may define their own conventional entry files; those names take precedence.
+- A project has one explicit entry point, usually `src/index.ts`.
 - Folders that do not apply to the project are not created.
 
 Inside `src`, files are distributed across folders:
@@ -145,23 +145,19 @@ Inside `src`, files are distributed across folders:
 | ---------------- | ----------------------------------------------------------------- |
 | `src/api`        | Clients for external HTTP APIs and request functions              |
 | `src/adapters`   | Conversion of external data to the internal format and back       |
-| `src/components` | UI components when the project has a user interface               |
 | `src/config`     | Reading and validation of configuration and environment variables |
 | `src/constants`  | Constants, enumerations and validation schemas                    |
-| `src/hooks`      | Reusable UI hooks when the project uses a UI framework            |
 | `src/interfaces` | Shared TypeScript types and interfaces                            |
-| `src/layouts`    | Page shells when the project has a user interface                 |
 | `src/scripts`    | Maintenance and automation commands run through Node.js           |
 | `src/services`   | Application logic and integrations                                |
 | `src/storage`    | Persistence, repositories and storage clients                     |
 | `src/tests`      | Shared test helpers and fixtures                                  |
 | `src/utils`      | Helper functions not tied to a specific feature                   |
 
-- File names do not use mixed case: words are separated by hyphens, for example `order-book.ts` and `payment-form.tsx`.
-- General files use the `.ts` extension; files that contain JSX use `.tsx`. JavaScript files are not added to the application.
-- A component file name matches the name of the exported component in kebab-case, for example `payment-form.tsx` exports `PaymentForm`.
+- File names do not use mixed case: words are separated by hyphens, for example `order-book.ts`.
+- Files use the `.ts` extension. JavaScript files are not added to the application.
 - A module's public functions and types are exported from the file that defines them.
-- Tests, when they are added, are named `*.test.ts` or `*.test.tsx` and placed next to the files they test; shared test helpers live in `src/tests`.
+- Tests, when they are added, are named `*.test.ts` and placed next to the files they test; shared test helpers live in `src/tests`.
 - Build output and generated files are not committed and are not imported from the sources.
 
 ## 1.5. Structure of a TypeScript file
@@ -223,7 +219,7 @@ export const reportOrders = (orders: Order[]): void => {
 ```
 
 - Named exports are preferred. A default export is allowed when a module has one primary export.
-- Imports from libraries and framework members use named imports where the library supports them.
+- Imports from libraries use named imports where the library supports them.
 - Use short directory imports only when a module has an `index.ts` public surface: `@/utils` instead of `@/utils/format-amount`. Direct file paths are kept for internal dependencies and to avoid circular imports.
 - Circular imports between modules are avoided. Shared contracts are moved to a lower-level module.
 
@@ -231,7 +227,7 @@ export const reportOrders = (orders: Order[]): void => {
 
 - Import order is: runtime built-ins, external packages, relative imports. A blank line separates the groups.
 - Type-only imports use `import type` so that unused runtime imports are not left behind.
-- Relative imports include the file extension when the runtime or compiler requires it. Node.js ESM projects use `.js`, for example `./config/env.js`; bundler-based projects follow their configured resolution.
+- Relative imports include the file extension when the runtime or compiler requires it. Node.js ESM projects use `.js`, for example `./config/env.js`.
 - Importing a module for its side effects is explicit and rare.
 - A module exports only what other modules use. A helper used inside one file is not exported.
 
@@ -240,12 +236,12 @@ export const reportOrders = (orders: Order[]): void => {
 # 2. Modules and execution
 
 - New projects use ES modules: `import` and `export`, never `require` or `module.exports`.
-- A project that runs on Node.js uses `"type": "module"` in `package.json` and a TypeScript module mode that matches the runtime. Browser projects use the module mode required by their bundler.
+- Node.js projects use `"type": "module"` in `package.json` and a TypeScript module mode that matches the runtime.
 - `__dirname` and `__filename` are not used in ESM code. Use `import.meta` or a path helper.
-- Scripts are named consistently: `dev` runs the sources with watch mode, `build` compiles or bundles the project, `start` runs the built entry point. The exact tools depend on the project.
+- Scripts are named consistently: `dev` runs the sources with watch mode, `build` compiles the project, `start` runs the built entry point. The exact tools depend on the project.
 - The build output is not committed and is not imported from the sources.
 - A library exposes one public entry point, usually `src/index.ts`. Consumers do not import internal files.
-- Code that runs in a browser does not import Node.js built-ins. Shared modules stay free of platform-specific APIs.
+- Modules shared between different runtimes do not depend on platform-specific APIs.
 
 ---
 
@@ -255,7 +251,6 @@ export const reportOrders = (orders: Order[]): void => {
 - Configuration is passed to other modules as typed values; services do not read `process.env` or global configuration directly.
 - Secrets are not committed, logged or included in error messages. When configuration values are introduced, an `.env.example` with variable names and placeholder values is committed instead of a real `.env`.
 - Defaults are explicit and safe. A default that hides a missing production secret is not used.
-- Build-time configuration for browser projects follows the bundler's convention and never exposes secrets to the client.
 
 ---
 
@@ -287,7 +282,7 @@ This section applies to services, workers and other processes that keep running 
 
 This section applies when a project has tests.
 
-- Test files are named `*.test.ts` or `*.test.tsx` and live next to the code they test. Shared helpers and fixtures live in `src/tests`.
+- Test files are named `*.test.ts` and live next to the code they test. Shared helpers and fixtures live in `src/tests`.
 - A test checks public behaviour rather than private implementation details.
 - Tests are deterministic and do not depend on execution order.
 - Network access in unit tests is mocked or replaced with local fixtures; integration tests that use real services are marked and run separately.
