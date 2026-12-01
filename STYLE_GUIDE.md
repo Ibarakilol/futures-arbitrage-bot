@@ -220,7 +220,7 @@ export const reportOrders = (orders: Order[]): void => {
 
 - Named exports are preferred. A default export is allowed when a module has one primary export.
 - Imports from libraries use named imports where the library supports them.
-- Use short directory imports only when a module has an `index.ts` public surface: `@/utils` instead of `@/utils/format-amount`. Direct file paths are kept for internal dependencies and to avoid circular imports.
+- Imports use explicit file paths. A directory may expose its public surface through `index.ts`; consumers import the concrete path required by the runtime, for example `./handlers/index.js`.
 - Circular imports between modules are avoided. Shared contracts are moved to a lower-level module.
 
 ## 1.6. Imports and exports
