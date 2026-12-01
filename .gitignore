@@ -6,8 +6,7 @@ dist/
 node_modules/
 
 # App database
-*.db
-*.db-*
+app.db
 
 # Environments
 .env*
