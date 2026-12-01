@@ -9,9 +9,9 @@ import type { BotContext } from '../context.js';
 import { editText } from '../messages.js';
 
 const LABELS: Record<string, string> = {
-  leverage: `Макс. плечо (${MIN_LEVERAGE}–${MAX_LEVERAGE}):`,
-  min_profit: 'Мин. прибыль в $:',
-  volume: 'Лимит входа в $:',
+  leverage: `макс. плечо (${MIN_LEVERAGE}–${MAX_LEVERAGE}):`,
+  min_profit: 'мин. прибыль в $:',
+  volume: 'лимит входа в $:',
 };
 
 const SETTING_FIELDS = [
