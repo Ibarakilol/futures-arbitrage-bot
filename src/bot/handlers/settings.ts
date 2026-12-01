@@ -110,7 +110,7 @@ export const registerSettingsHandlers = (bot: Bot<BotContext>): void => {
 
     if (field in LABELS && ctx.callbackQuery.message) {
       ctx.pending.ask(ctx.from.id, field);
-      await ctx.reply(LABELS[field]);
+      await ctx.reply(`Укажите ${LABELS[field]}`);
     }
 
     await ctx.answerCallbackQuery();
