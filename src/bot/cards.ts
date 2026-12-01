@@ -1,5 +1,6 @@
 import type { Decimal } from 'decimal.js';
 
+import { PERCENT } from '../constants/units.js';
 import type { FundingRate } from '../interfaces/exchange.js';
 import type { EnrichedFuturesOpportunity } from '../interfaces/futures.js';
 import { slicePlan } from '../services/execution.js';
@@ -24,6 +25,7 @@ const PINNED_MARK = '📌';
 const BEST_MARK = '★';
 const MEMBER_MARK = '↳';
 const QUOTE = 'USDT';
+const TARGET_PERCENT = 70;
 
 export interface Card {
   button: string;
@@ -97,13 +99,21 @@ const leg = (
   tick: Decimal,
   coins: string,
   cost: Decimal,
+  target: Decimal,
   range: string
-): string =>
-  `${marker} <b>${title} · <a href="${escapeHtml(fundingRate.futuresLink, true)}">${escapeHtml(fundingRate.exchange)}</a></b>\n` +
-  `Цена: ${sidePrice(fundingRate.markPrice, fundingRate.multiplier)} · ${range}\n` +
-  `Количество: ${coins} ($${cost.toFixed(2)})\n` +
-  `Ставка: ${rate(fundingRate.fundingRate)} · прогноз: ${rate(predicted)}\n` +
-  `Выплата: <b>$${signedFixed(tick, 2)}</b> · ${everyHours(fundingRate.intervalHours)}`;
+): string => {
+  const targetShare = cost.gt(0) ? target.div(cost).mul(PERCENT).toFixed(0) : '0';
+
+  return (
+    `${marker} <b>${title} · <a href="${escapeHtml(fundingRate.futuresLink, true)}">${escapeHtml(fundingRate.exchange)}</a></b>\n` +
+    `Цена: ${sidePrice(fundingRate.markPrice, fundingRate.multiplier)} · ${range}\n` +
+    `Количество: ${coins} ($${cost.toFixed(2)})\n` +
+    `Ставка: ${rate(fundingRate.fundingRate)} · прогноз: ${rate(predicted)}\n` +
+    `Выплата: <b>$${signedFixed(tick, 2)}</b> · ${everyHours(fundingRate.intervalHours)}\n` +
+    `Стоп-лосс: -$${target.toFixed(0)} (-${targetShare}%)\n` +
+    `Тейк-профит: +$${target.toFixed(0)} (+${targetShare}%)`
+  );
+};
 
 const cardText = (item: EnrichedFuturesOpportunity, pinned: boolean): string => {
   const opportunity = item.opportunity;
@@ -121,6 +131,7 @@ const cardText = (item: EnrichedFuturesOpportunity, pinned: boolean): string => 
     item.shortEntryPrice
   );
   let head = `<b>${escapeHtml(opportunity.symbol)}</b>`;
+  const target = opportunity.volumePerExchange.mul(TARGET_PERCENT).div(PERCENT);
 
   if (pinned) {
     head += ` · ${PINNED_LABEL}`;
@@ -134,6 +145,7 @@ const cardText = (item: EnrichedFuturesOpportunity, pinned: boolean): string => 
     opportunity.buyTickProfit,
     coins,
     item.matchedQty.mul(item.longEntryPrice),
+    target,
     priceRange(item.longPriceLow, item.longPriceHigh, item.longLevels)
   );
   const shortLeg = leg(
@@ -144,6 +156,7 @@ const cardText = (item: EnrichedFuturesOpportunity, pinned: boolean): string => 
     opportunity.sellTickProfit,
     coins,
     item.matchedQty.mul(item.shortEntryPrice),
+    target,
     priceRange(item.shortPriceLow, item.shortPriceHigh, item.shortLevels)
   );
 
