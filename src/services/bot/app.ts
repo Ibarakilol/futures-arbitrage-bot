@@ -71,12 +71,33 @@ export const run = async (settings: AppSettings): Promise<void> => {
     runLoop(() => live.refresh(), LIVE_INTERVAL, 'обновление сообщений', controller.signal),
   ];
 
+  let stopping = false;
+
   const requestStop = (): void => {
-    void bot.stop();
+    if (stopping) {
+      return;
+    }
+
+    stopping = true;
+    void bot.stop().catch((error) => log.error('Не удалось остановить бота', error));
+  };
+
+  const handleUnhandled = (reason: unknown): void => {
+    log.error('Необработанная ошибка процесса', reason);
+    process.exitCode = 1;
+    requestStop();
+  };
+
+  const handleUncaught = (error: Error): void => {
+    log.error('Необработанное исключение', error);
+    process.exitCode = 1;
+    requestStop();
   };
 
   process.once('SIGINT', requestStop);
   process.once('SIGTERM', requestStop);
+  process.on('unhandledRejection', handleUnhandled);
+  process.on('uncaughtException', handleUncaught);
 
   try {
     log.info('Проверка Telegram...');
@@ -118,6 +139,8 @@ export const run = async (settings: AppSettings): Promise<void> => {
   } finally {
     process.off('SIGINT', requestStop);
     process.off('SIGTERM', requestStop);
+    process.off('unhandledRejection', handleUnhandled);
+    process.off('uncaughtException', handleUncaught);
     controller.abort();
     await Promise.allSettled(tasks);
     await futures.stop();
