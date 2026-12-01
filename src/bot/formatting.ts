@@ -5,8 +5,6 @@ import { HOUR, MINUTE } from '../constants/units.js';
 const PRICE_PRECISION = 13;
 const FLOAT_DIGITS = 15;
 const MINUTES_PER_HOUR = Math.trunc(HOUR / MINUTE);
-const FEE_PLACES = 4;
-const MIN_FEE_PLACES = 2;
 
 export const escapeHtml = (value: string, quote = true): string => {
   const escaped = value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -18,12 +16,7 @@ export const escapeHtml = (value: string, quote = true): string => {
   return escaped.replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 };
 
-export const fee = (value: Decimal): string => {
-  const text = value.toFixed(FEE_PLACES).replace(/0+$/, '');
-  const fraction = text.split('.')[1] ?? '';
-
-  return fraction.length >= MIN_FEE_PLACES ? text : value.toFixed(2);
-};
+export const fee = (value: Decimal): string => value.toFixed(2);
 
 // Cap precision by integer digits to avoid showing float representation noise.
 export const price = (value: Decimal): string => {
