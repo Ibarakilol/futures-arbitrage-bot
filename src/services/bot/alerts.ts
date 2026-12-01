@@ -7,9 +7,9 @@ import { groupCards } from '../grouping.js';
 import { opportunityLinks } from '../scanner.js';
 import type { FuturesService } from '../service.js';
 
-import { cardOf } from './cards.js';
+import { createCard } from './cards.js';
 import type { BotContext } from './context.js';
-import { cardKeyboard } from './keyboards.js';
+import { buildCardKeyboard } from './keyboards.js';
 
 export const ALERT_INTERVAL = 5;
 const RETRY_WAIT = 60;
@@ -59,7 +59,7 @@ export const buildAlerts = (service: FuturesService): Alert[] => {
   return alerts.sort((first, second) => second.best.netProfit.cmp(first.best.netProfit));
 };
 
-export const alertText = (fresh: Alert[], text: string): string => {
+export const formatAlertText = (fresh: Alert[], text: string): string => {
   const size = fresh[0].size;
   const title =
     size === 1 ? '🔔 <b>Новая сделка</b>' : `🔔 <b>Новая группа сделок</b> (связок: ${size})`;
@@ -129,11 +129,11 @@ export class AlertNotifier {
   }
 
   private async deliver(fresh: Alert[]): Promise<boolean> {
-    const card = cardOf(fresh[0].best, '');
+    const card = createCard(fresh[0].best, '');
 
     try {
-      await this.bot.api.sendMessage(this.chatId, alertText(fresh, card.text), {
-        reply_markup: cardKeyboard(card),
+      await this.bot.api.sendMessage(this.chatId, formatAlertText(fresh, card.text), {
+        reply_markup: buildCardKeyboard(card),
       });
     } catch (error) {
       if (error instanceof GrammyError || error instanceof HttpError) {

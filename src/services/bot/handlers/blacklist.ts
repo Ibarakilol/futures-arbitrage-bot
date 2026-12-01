@@ -11,7 +11,7 @@ const ADD_FIELD = 'blacklist';
 const ADD_PROMPT = 'Укажите SYMBOL [БИРЖА], чтобы добавить в черный список:';
 const ALL_EXCHANGES = 'все биржи';
 
-const blacklistText = (service: FuturesService): string => {
+const formatBlacklistText = (service: FuturesService): string => {
   const entries = service.blacklist.entries();
 
   if (entries.length === 0) {
@@ -25,7 +25,7 @@ const blacklistText = (service: FuturesService): string => {
   return [`🚫 <b>Чёрный список</b> (${entries.length})`, '', ...lines].join('\n');
 };
 
-const blacklistKeyboard = (service: FuturesService): InlineKeyboardMarkup => {
+const buildBlacklistKeyboard = (service: FuturesService): InlineKeyboardMarkup => {
   const entries = service.blacklist.entries();
   const rows: InlineKeyboardButton[][] = entries.map((entry) => [
     {
@@ -41,8 +41,8 @@ const blacklistKeyboard = (service: FuturesService): InlineKeyboardMarkup => {
 
 export const registerBlacklistHandlers = (bot: Bot<BotContext>): void => {
   bot.command('blacklist', async (ctx) => {
-    await ctx.reply(blacklistText(ctx.service), {
-      reply_markup: blacklistKeyboard(ctx.service),
+    await ctx.reply(formatBlacklistText(ctx.service), {
+      reply_markup: buildBlacklistKeyboard(ctx.service),
     });
   });
 
@@ -81,8 +81,8 @@ export const registerBlacklistHandlers = (bot: Bot<BotContext>): void => {
 
     ctx.pending.cancel(ctx.from.id);
 
-    await ctx.reply(blacklistText(ctx.service), {
-      reply_markup: blacklistKeyboard(ctx.service),
+    await ctx.reply(formatBlacklistText(ctx.service), {
+      reply_markup: buildBlacklistKeyboard(ctx.service),
     });
   });
 
@@ -93,6 +93,6 @@ export const registerBlacklistHandlers = (bot: Bot<BotContext>): void => {
       ctx.service.blacklist.remove(Number(entryId));
     }
 
-    await editText(ctx, blacklistText(ctx.service), blacklistKeyboard(ctx.service));
+    await editText(ctx, formatBlacklistText(ctx.service), buildBlacklistKeyboard(ctx.service));
   });
 };

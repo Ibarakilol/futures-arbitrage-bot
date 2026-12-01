@@ -7,7 +7,7 @@ import type { FuturesService } from '../service.js';
 
 import type { BotContext } from './context.js';
 import { isNotModified } from './messages.js';
-import { cardView, listView } from './views.js';
+import { renderCardView, renderListView } from './views.js';
 
 export const LIVE_INTERVAL = 15;
 const LIVE_TTL = HOUR;
@@ -63,7 +63,7 @@ export class LiveViews {
 
   private async redraw(chatId: number, live: Live): Promise<void> {
     const [text, markup] =
-      live.key === null ? listView(live.service) : cardView(live.service, live.key);
+      live.key === null ? renderListView(live.service) : renderCardView(live.service, live.key);
 
     if (
       text === live.text &&

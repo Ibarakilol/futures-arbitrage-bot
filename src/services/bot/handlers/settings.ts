@@ -36,7 +36,7 @@ const parseNumber = (value: string): Decimal | null => {
   }
 };
 
-const settingsText = (service: FuturesService): string => {
+const formatSettingsText = (service: FuturesService): string => {
   const settings = service.settings;
 
   return (
@@ -49,7 +49,7 @@ const settingsText = (service: FuturesService): string => {
   );
 };
 
-const settingsKeyboard = (service: FuturesService): InlineKeyboardMarkup => {
+const buildSettingsKeyboard = (service: FuturesService): InlineKeyboardMarkup => {
   const roles = service.roles;
   const rows: InlineKeyboardButton[][] = [
     SETTING_FIELDS.map(({ field, label }) => ({
@@ -100,8 +100,8 @@ const applyValue = (service: FuturesService, field: string, value: Decimal): boo
 
 export const registerSettingsHandlers = (bot: Bot<BotContext>): void => {
   bot.command('settings', async (ctx) => {
-    await ctx.reply(settingsText(ctx.service), {
-      reply_markup: settingsKeyboard(ctx.service),
+    await ctx.reply(formatSettingsText(ctx.service), {
+      reply_markup: buildSettingsKeyboard(ctx.service),
     });
   });
 
@@ -135,8 +135,8 @@ export const registerSettingsHandlers = (bot: Bot<BotContext>): void => {
 
     ctx.pending.cancel(ctx.from.id);
 
-    await ctx.reply('✅ Сохранено\n\n' + settingsText(ctx.service), {
-      reply_markup: settingsKeyboard(ctx.service),
+    await ctx.reply('✅ Сохранено\n\n' + formatSettingsText(ctx.service), {
+      reply_markup: buildSettingsKeyboard(ctx.service),
     });
   });
 
@@ -144,7 +144,7 @@ export const registerSettingsHandlers = (bot: Bot<BotContext>): void => {
     ctx.service.settings.alerts = !ctx.service.settings.alerts;
     ctx.service.saveSettings();
 
-    await editText(ctx, settingsText(ctx.service), settingsKeyboard(ctx.service));
+    await editText(ctx, formatSettingsText(ctx.service), buildSettingsKeyboard(ctx.service));
   });
 
   bot.callbackQuery(/^role:/, async (ctx) => {
@@ -165,6 +165,6 @@ export const registerSettingsHandlers = (bot: Bot<BotContext>): void => {
       ctx.service.saveSettings();
     }
 
-    await editText(ctx, settingsText(ctx.service), settingsKeyboard(ctx.service));
+    await editText(ctx, formatSettingsText(ctx.service), buildSettingsKeyboard(ctx.service));
   });
 };

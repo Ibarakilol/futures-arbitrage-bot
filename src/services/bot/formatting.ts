@@ -16,17 +16,17 @@ export const escapeHtml = (value: string, quote = true): string => {
   return escaped.replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 };
 
-export const fee = (value: Decimal): string => value.toFixed(2);
+export const formatFee = (value: Decimal): string => value.toFixed(2);
 
 // Cap precision by integer digits to avoid showing float representation noise.
-export const price = (value: Decimal): string => {
+export const formatPrice = (value: Decimal): string => {
   const whole = value.isFinite() ? value.abs().trunc().toFixed(0).length : 0;
   const places = Math.max(0, Math.min(PRICE_PRECISION, FLOAT_DIGITS - whole));
 
   return value.toFixed(places).replace(/0+$/, '').replace(/\.$/, '');
 };
 
-export const duration = (seconds: number): string => {
+export const formatDuration = (seconds: number): string => {
   if (Math.round(seconds * 10) / 10 < MINUTE) {
     return `${seconds.toFixed(1)}с`.replace('.0с', 'с');
   }
@@ -42,7 +42,7 @@ export const duration = (seconds: number): string => {
   return `${Math.trunc(minutes / MINUTES_PER_HOUR)}ч${minutes % MINUTES_PER_HOUR}м`;
 };
 
-export const clock = (value: Date | null): string => {
+export const formatClock = (value: Date | null): string => {
   if (!value) {
     return '';
   }
@@ -53,21 +53,21 @@ export const clock = (value: Date | null): string => {
   return `${hours}:${minutes}`;
 };
 
-export const percent = (value: Decimal, places = 4): string => {
+export const formatPercent = (value: Decimal, places = 4): string => {
   const [whole = '0', fraction = ''] = value.toFixed(places).split('.');
 
   return `${whole}.${fraction.replace(/0+$/, '').padEnd(2, '0')}%`;
 };
 
-export const priceRange = (low: Decimal, high: Decimal, orders: number): string => {
+export const formatPriceRange = (low: Decimal, high: Decimal, orders: number): string => {
   if (orders <= 1) {
-    return `[${price(low)}](${orders})`;
+    return `[${formatPrice(low)}](${orders})`;
   }
 
-  return `[${price(low)}-${price(high)}](${orders})`;
+  return `[${formatPrice(low)}-${formatPrice(high)}](${orders})`;
 };
 
-const timesWord = (count: number): string => {
+const getTimesWord = (count: number): string => {
   if (count % 10 >= 2 && count % 10 <= 4 && !(count % 100 >= 12 && count % 100 <= 14)) {
     return 'раза';
   }
@@ -75,9 +75,9 @@ const timesWord = (count: number): string => {
   return 'раз';
 };
 
-export const times = (count: number): string => `${count} ${timesWord(count)}`;
+export const formatTimes = (count: number): string => `${count} ${getTimesWord(count)}`;
 
-export const exchangesNotResponded = (count: number): string => {
+export const formatExchangesNotResponded = (count: number): string => {
   let word = 'бирж';
   let verb = 'не ответили';
 
@@ -91,5 +91,5 @@ export const exchangesNotResponded = (count: number): string => {
   return `${count} ${word} ${verb}`;
 };
 
-export const everyHours = (hours: number): string =>
+export const formatEveryHours = (hours: number): string =>
   hours === 1 ? 'каждый час' : `каждые ${hours}ч`;

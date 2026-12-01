@@ -2,32 +2,32 @@ import type { InlineKeyboardMarkup } from 'grammy/types';
 
 import type { FuturesService } from '../service.js';
 
-import { findCard, listedCards, pinnedCards } from './cards.js';
-import { exchangesNotResponded } from './formatting.js';
-import { backKeyboard, cardKeyboard, listKeyboard } from './keyboards.js';
+import { findCard, getListedCards, getPinnedCards } from './cards.js';
+import { formatExchangesNotResponded } from './formatting.js';
+import { buildBackKeyboard, buildCardKeyboard, buildListKeyboard } from './keyboards.js';
 
 export type View = [text: string, keyboard: InlineKeyboardMarkup | undefined];
 
-export const listView = (service: FuturesService): View => {
+export const renderListView = (service: FuturesService): View => {
   if (!service.opportunities.ready) {
     return ['Ставки финансирования ещё не загружены, идёт первый цикл опроса', undefined];
   }
 
-  const cards = [...pinnedCards(service), ...listedCards(service)];
+  const cards = [...getPinnedCards(service), ...getListedCards(service)];
   const errors = service.market.errors;
-  const lines = errors.length > 0 ? [`⚠️ ${exchangesNotResponded(errors.length)}`] : [];
+  const lines = errors.length > 0 ? [`⚠️ ${formatExchangesNotResponded(errors.length)}`] : [];
 
   lines.push(cards.length > 0 ? `Сделок: ${cards.length}` : 'Прибыльных сделок не найдено');
 
-  return [lines.join('\n'), listKeyboard(cards)];
+  return [lines.join('\n'), buildListKeyboard(cards)];
 };
 
-export const cardView = (service: FuturesService, key: string): View => {
+export const renderCardView = (service: FuturesService, key: string): View => {
   const card = findCard(service, key);
 
   if (!card) {
-    return ['Выбранной связки больше нет в списке', backKeyboard()];
+    return ['Выбранной связки больше нет в списке', buildBackKeyboard()];
   }
 
-  return [card.text, cardKeyboard(card)];
+  return [card.text, buildCardKeyboard(card)];
 };

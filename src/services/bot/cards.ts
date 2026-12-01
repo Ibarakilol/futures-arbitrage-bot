@@ -9,15 +9,15 @@ import { opportunityLinks } from '../scanner.js';
 import type { FuturesService } from '../service.js';
 
 import {
-  clock,
-  duration,
   escapeHtml,
-  everyHours,
-  fee,
-  percent,
-  price,
-  priceRange,
-  times,
+  formatClock,
+  formatDuration,
+  formatEveryHours,
+  formatFee,
+  formatPercent,
+  formatPrice,
+  formatPriceRange,
+  formatTimes,
 } from './formatting.js';
 
 const PINNED_LABEL = '📌 Закреплена';
@@ -34,23 +34,23 @@ export interface Card {
   text: string;
 }
 
-const signedFixed = (value: Decimal, digits: number): string =>
+const formatSigned = (value: Decimal, digits: number): string =>
   `${value.isNeg() ? '' : '+'}${value.toFixed(digits)}`;
 
-const rate = (value: Decimal): string => `${signedFixed(value, 4)}%`;
+const formatRate = (value: Decimal): string => `${formatSigned(value, 4)}%`;
 
-const sidePrice = (value: Decimal, multiplier: Decimal): string =>
-  price(multiplier.gt(1) ? value.div(multiplier) : value);
+const formatSidePrice = (value: Decimal, multiplier: Decimal): string =>
+  formatPrice(multiplier.gt(1) ? value.div(multiplier) : value);
 
-const eventLine = (
+const formatEventLine = (
   amount: Decimal,
   at: Date | null,
   commission: Decimal,
   profit: Decimal
 ): string => {
-  const payout = `Выплата: <b>$${signedFixed(amount, 2)}</b>`;
-  const commissionLine = `Комиссии: <b>$${fee(commission)}</b>`;
-  const net = `💰 Прибыль: <b>$${signedFixed(profit, 2)}</b>`;
+  const payout = `Выплата: <b>$${formatSigned(amount, 2)}</b>`;
+  const commissionLine = `Комиссии: <b>$${formatFee(commission)}</b>`;
+  const net = `💰 Прибыль: <b>$${formatSigned(profit, 2)}</b>`;
 
   if (!at) {
     return `${payout}\n${commissionLine}\n${net}\nВыплаты ног не совпадают: на первом тике заплатит только одна`;
@@ -62,10 +62,10 @@ const eventLine = (
     return `${payout}\n${commissionLine}\n${net}\nОбновляем время выплаты`;
   }
 
-  return `${payout} в ${clock(at)}, через ${duration(left)}\n${commissionLine}\n${net}`;
+  return `${payout} в ${formatClock(at)}, через ${formatDuration(left)}\n${commissionLine}\n${net}`;
 };
 
-const positionLine = (parts: Decimal[], coin: string): string => {
+const formatPositionLine = (parts: Decimal[], coin: string): string => {
   if (parts.length < 2) {
     return 'Позиция: одним ордером';
   }
@@ -73,7 +73,7 @@ const positionLine = (parts: Decimal[], coin: string): string => {
   const groups: { count: number; size: string }[] = [];
 
   for (const part of parts) {
-    const size = price(part);
+    const size = formatPrice(part);
     const last = groups.at(-1);
 
     if (last && last.size === size) {
@@ -84,14 +84,14 @@ const positionLine = (parts: Decimal[], coin: string): string => {
   }
 
   const orders = groups
-    .map((group) => `${times(group.count)} по <code>${group.size}</code>`)
+    .map((group) => `${formatTimes(group.count)} по <code>${group.size}</code>`)
     .join(', ');
 
   return `Позиция: ${orders} ${escapeHtml(coin)}`;
 };
 
 // Both legs hold equal coins, not equal money, so each shows its dollar value.
-const leg = (
+const formatLeg = (
   title: string,
   marker: string,
   fundingRate: FundingRate,
@@ -106,22 +106,22 @@ const leg = (
 
   return (
     `${marker} <b>${title} · <a href="${escapeHtml(fundingRate.futuresLink, true)}">${escapeHtml(fundingRate.exchange)}</a></b>\n` +
-    `Цена: ${sidePrice(fundingRate.markPrice, fundingRate.multiplier)} · ${range}\n` +
+    `Цена: ${formatSidePrice(fundingRate.markPrice, fundingRate.multiplier)} · ${range}\n` +
     `Количество: ${coins} ($${cost.toFixed(2)})\n` +
-    `Ставка: ${rate(fundingRate.fundingRate)} · прогноз: ${rate(predicted)}\n` +
-    `Выплата: <b>$${signedFixed(tick, 2)}</b> · ${everyHours(fundingRate.intervalHours)}\n` +
+    `Ставка: ${formatRate(fundingRate.fundingRate)} · прогноз: ${formatRate(predicted)}\n` +
+    `Выплата: <b>$${formatSigned(tick, 2)}</b> · ${formatEveryHours(fundingRate.intervalHours)}\n` +
     `SL: -$${target.toFixed(0)} (-${targetShare}%), TP: +$${target.toFixed(0)} (+${targetShare}%)`
   );
 };
 
-const cardText = (item: EnrichedFuturesOpportunity, pinned: boolean): string => {
+const formatCardText = (item: EnrichedFuturesOpportunity, pinned: boolean): string => {
   const opportunity = item.opportunity;
   const buy = opportunity.buy;
   const sell = opportunity.sell;
   const coin = opportunity.symbol.endsWith(QUOTE)
     ? opportunity.symbol.slice(0, -QUOTE.length)
     : opportunity.symbol;
-  const coins = `${price(item.matchedQty)} ${coin}`;
+  const coins = `${formatPrice(item.matchedQty)} ${coin}`;
   const parts = slicePlan(
     item.matchedQty,
     buy.lot,
@@ -136,7 +136,7 @@ const cardText = (item: EnrichedFuturesOpportunity, pinned: boolean): string => 
     head += ` · ${PINNED_LABEL}`;
   }
 
-  const longLeg = leg(
+  const longLeg = formatLeg(
     'Лонг',
     '🟢',
     buy,
@@ -145,9 +145,9 @@ const cardText = (item: EnrichedFuturesOpportunity, pinned: boolean): string => 
     coins,
     item.matchedQty.mul(item.longEntryPrice),
     target,
-    priceRange(item.longPriceLow, item.longPriceHigh, item.longLevels)
+    formatPriceRange(item.longPriceLow, item.longPriceHigh, item.longLevels)
   );
-  const shortLeg = leg(
+  const shortLeg = formatLeg(
     'Шорт',
     '🔴',
     sell,
@@ -156,7 +156,7 @@ const cardText = (item: EnrichedFuturesOpportunity, pinned: boolean): string => 
     coins,
     item.matchedQty.mul(item.shortEntryPrice),
     target,
-    priceRange(item.shortPriceLow, item.shortPriceHigh, item.shortLevels)
+    formatPriceRange(item.shortPriceLow, item.shortPriceHigh, item.shortLevels)
   );
 
   return [
@@ -164,14 +164,14 @@ const cardText = (item: EnrichedFuturesOpportunity, pinned: boolean): string => 
     longLeg,
     shortLeg,
     [
-      `Ставка: <b>${percent(opportunity.rateSpread)}</b>`,
-      `Прогнозный: <b>${percent(opportunity.predictedRateSpread)}</b>`,
-      `Цена: <b>${percent(opportunity.priceSpread, 3)}</b>`,
-      `По стакану: вход ${signedFixed(item.entrySpread, 3)}%, выход ${signedFixed(item.exitSpread, 3)}%`,
+      `Ставка: <b>${formatPercent(opportunity.rateSpread)}</b>`,
+      `Прогнозный: <b>${formatPercent(opportunity.predictedRateSpread)}</b>`,
+      `Цена: <b>${formatPercent(opportunity.priceSpread, 3)}</b>`,
+      `По стакану: вход ${formatSigned(item.entrySpread, 3)}%, выход ${formatSigned(item.exitSpread, 3)}%`,
     ].join('\n'),
     [
-      positionLine(parts, coin),
-      eventLine(
+      formatPositionLine(parts, coin),
+      formatEventLine(
         opportunity.firstTickProfit,
         opportunity.nextEventAt,
         opportunity.roundTripFees,
@@ -181,7 +181,7 @@ const cardText = (item: EnrichedFuturesOpportunity, pinned: boolean): string => 
   ].join('\n\n');
 };
 
-const missingText = (key: string): string => {
+const formatMissingText = (key: string): string => {
   const [symbol, longExchange, shortExchange] = key.split(':');
 
   return (
@@ -191,36 +191,40 @@ const missingText = (key: string): string => {
   );
 };
 
-const buttonLabel = (item: EnrichedFuturesOpportunity, marker: string): string => {
+const formatButtonLabel = (item: EnrichedFuturesOpportunity, marker: string): string => {
   const opportunity = item.opportunity;
   const prefix = marker ? `${marker} ` : '';
 
   return (
-    `${prefix}${opportunity.symbol} | ${percent(opportunity.priceSpread, 3)} | ` +
-    `${percent(opportunity.rateSpread)}`
+    `${prefix}${opportunity.symbol} | ${formatPercent(opportunity.priceSpread, 3)} | ` +
+    `${formatPercent(opportunity.rateSpread)}`
   );
 };
 
-export const cardOf = (item: EnrichedFuturesOpportunity, marker: string, pinned = false): Card => ({
-  button: buttonLabel(item, marker),
+export const createCard = (
+  item: EnrichedFuturesOpportunity,
+  marker: string,
+  pinned = false
+): Card => ({
+  button: formatButtonLabel(item, marker),
   key: item.key,
   pinned,
-  text: cardText(item, pinned),
+  text: formatCardText(item, pinned),
 });
 
-export const pinnedCards = (service: FuturesService): Card[] =>
+export const getPinnedCards = (service: FuturesService): Card[] =>
   service.opportunities.pinnedOpportunities().map(([key, item]) =>
     item
-      ? cardOf(item, PINNED_MARK, true)
+      ? createCard(item, PINNED_MARK, true)
       : {
           button: `${PINNED_MARK} ${key.split(':')[0]} | нет данных`,
           key,
           pinned: true,
-          text: missingText(key),
+          text: formatMissingText(key),
         }
   );
 
-export const listedCards = (service: FuturesService): Card[] => {
+export const getListedCards = (service: FuturesService): Card[] => {
   const items = service.opportunities
     .cachedOpportunities()
     .filter((item) => service.meetsThresholds(item));
@@ -234,8 +238,8 @@ export const listedCards = (service: FuturesService): Card[] => {
     })
   );
 
-  return groups.flatMap((group) => group.cards.map(({ item, label }) => cardOf(item, label)));
+  return groups.flatMap((group) => group.cards.map(({ item, label }) => createCard(item, label)));
 };
 
 export const findCard = (service: FuturesService, key: string): Card | null =>
-  [...pinnedCards(service), ...listedCards(service)].find((card) => card.key === key) ?? null;
+  [...getPinnedCards(service), ...getListedCards(service)].find((card) => card.key === key) ?? null;
