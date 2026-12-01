@@ -114,4 +114,5 @@ yarn build
 
 **Видео с инструкцией и примерами:**
 
-[Видео 1](https://www.youtube.com/watch?v=NfWbw5UaD2o) | [Видео 2](https://youtu.be/ZjcFk0bDGlk)
+[Видео 1](https://www.youtube.com/watch?v=NfWbw5UaD2o).
+[Видео 2](https://youtu.be/ZjcFk0bDGlk).
