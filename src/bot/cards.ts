@@ -110,8 +110,7 @@ const leg = (
     `Количество: ${coins} ($${cost.toFixed(2)})\n` +
     `Ставка: ${rate(fundingRate.fundingRate)} · прогноз: ${rate(predicted)}\n` +
     `Выплата: <b>$${signedFixed(tick, 2)}</b> · ${everyHours(fundingRate.intervalHours)}\n` +
-    `Стоп-лосс: -$${target.toFixed(0)} (-${targetShare}%)\n` +
-    `Тейк-профит: +$${target.toFixed(0)} (+${targetShare}%)`
+    `SL: -$${target.toFixed(0)} (-${targetShare}%), TP: +$${target.toFixed(0)} (+${targetShare}%)`
   );
 };
 
