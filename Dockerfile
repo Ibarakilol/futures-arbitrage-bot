@@ -16,11 +16,11 @@ FROM builder AS production-deps
 RUN yarn install --frozen-lockfile --production --ignore-scripts
 
 FROM base AS runner
-ENV DB_PATH=/data/app.db \
-    NODE_ENV=production
+ENV NODE_ENV=production
 RUN mkdir -p /data && chown node:node /data
 COPY --from=production-deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=builder --chown=node:node /app/dist ./dist
 USER node
+WORKDIR /data
 VOLUME /data
-CMD ["node", "dist/index.js"]
+CMD ["node", "/app/dist/index.js"]

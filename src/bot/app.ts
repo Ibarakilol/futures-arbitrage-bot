@@ -2,6 +2,7 @@ import { Bot } from 'grammy';
 
 import { HttpClient } from '../api/http-client.js';
 import type { AppSettings } from '../config/env.js';
+import { DATABASE_FILE } from '../constants/storage.js';
 import { logger } from '../logger.js';
 import { FuturesRuntime } from '../services/runtime.js';
 import { connect } from '../storage/database.js';
@@ -29,7 +30,7 @@ export const run = async (settings: AppSettings): Promise<void> => {
   }
 
   const client = new HttpClient(undefined, settings.proxyUrl || undefined);
-  const db = connect(settings.dbPath);
+  const db = connect(DATABASE_FILE);
   const futures = new FuturesRuntime(client, db, settings.allowedUserIds);
   const bot = new Bot<BotContext>(settings.botToken);
   const live = new LiveViews(bot);

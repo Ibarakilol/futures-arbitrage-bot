@@ -2,12 +2,9 @@ import { config as loadEnv } from 'dotenv';
 
 loadEnv({ quiet: true });
 
-const DEFAULT_DB_PATH = 'app.db';
-
 export interface AppSettings {
   allowedUserIds: ReadonlySet<number>;
   botToken: string;
-  dbPath: string;
   proxyUrl: string;
 }
 
@@ -38,7 +35,6 @@ export const loadSettings = (): AppSettings => {
   return {
     allowedUserIds: parseUserIds(process.env.ALLOWED_USER_IDS),
     botToken,
-    dbPath: process.env.DB_PATH?.trim() || DEFAULT_DB_PATH,
     proxyUrl: process.env.PROXY_URL?.trim() ?? '',
   };
 };
