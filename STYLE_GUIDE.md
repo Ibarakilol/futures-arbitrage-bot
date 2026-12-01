@@ -27,7 +27,7 @@ Running the code produces no errors or warnings in the console.
 - Names of simple constants are written in capital letters with words separated by underscores: `UPPER_SNAKE_CASE`. The exception is enum-like objects (a set of named variants of one type).
 - The code contains no "magic values": each such value gets its own variable named like a constant.
 - Names of values are English nouns. Abbreviated variable names are acceptable if the abbreviation is widely used.
-- A function or method name contains a verb matching the action performed. The exception is handler and callback functions.
+- A function or method name contains a verb matching the action performed. The exceptions are handler and callback functions, plus pure accessors and predicates that only derive a value from their arguments: `matchedQty`, `opportunityKey`, `bookKeyOf`, `validLevels`, `realPrice`.
 - Class handler methods are named `handle` + object name + event name. Examples: `handleOrderSubmit`, `handleSocketClose`.
 - Callback functions are named with the `on` prefix: `onOrderPaid`, `onShutdown`.
 
